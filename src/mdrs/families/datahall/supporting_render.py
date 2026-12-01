@@ -70,7 +70,7 @@ def count_page(scene: SceneSpec, racks: list[Rack], target: str, n_psus: int, re
     # Replace the target server's two sockets with n sockets in a row (counterfactual hardware).
     body = next(e for e in els if e["attrs"].get("data-id") == f"server:{target}")
     bx, by = float(body["attrs"]["x"]), float(body["attrs"]["y"])
-    bw, bh = float(body["attrs"]["width"]), float(body["attrs"]["height"])
+    bh = float(body["attrs"]["height"])
     keep = [e for e in els if not e["attrs"].get("data-id", "").startswith((f"psu:{target}:", f"cable:{target}:", f"plug:{target}:"))]
     size, gap = 8.0, 6.0
     start = bx + 4

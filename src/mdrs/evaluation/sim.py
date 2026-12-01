@@ -31,10 +31,15 @@ def hero_logit(params: dict[str, Any], cell: str, level: str) -> float:
     h = params["hero"]
     x = h["b0"] + h["bA"] * a + h["bB"] * b + h["bC"] * c
     x += h["bAB"] * a * b + h["bAC"] * a * c + h["bBC"] * b * c + h["bABC"] * a * b * c
-    if "@" in level:  # dial sweep "crossings@L3": one dial moved, slope per level step from L2
-        dial, lk = level.split("@")
+    base, _, extra = level.partition("+")
+    if "@" in base:  # dial sweep "crossings@L3": one dial moved, slope per level step from L2
+        dial, lk = base.split("@")
         return x + float(params["dial_slope"].get(dial, 0.0)) * (int(lk[1]) - 2)
-    return x + float(params["level_shift"].get(level, 0.0))
+    x += float(params["level_shift"].get(base, 0.0))
+    for part in filter(None, extra.split(",")):  # pilot escalation "L2+crossings@L3,led_px@L3"
+        dial, lk = part.split("@")
+        x += float(params["dial_slope"].get(dial, 0.0)) * (int(lk[1]) - 2)
+    return x
 
 
 def p_correct(params: dict[str, Any], task: Task, condition: str) -> float:

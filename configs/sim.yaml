@@ -11,7 +11,7 @@ models:
     hero: {b0: 2.4, bA: -0.6, bB: -0.5, bC: -0.9, bAB: -0.3, bAC: -0.4, bBC: -0.2, bABC: -0.3}
     scene_sd: 0.0
     level_shift: {L0: 1.2, L1: 0.6, L2: 0.0, L3: -0.7, L4: -1.4}
-    dial_slope: {crossings: -0.35, led_px: -0.30, racks: -0.40}   # per level step in a sweep
+    dial_slope: {crossings: -0.35, led_px: -0.30, distractors: -0.15, racks: -0.40}   # per level step in a sweep
     text_only: 0.90
     no_image: 0.0
     probes: {P1: 0.92, P2: 0.90, P3: 0.75, P4: 0.62}
@@ -25,7 +25,7 @@ models:
     hero: {b0: 1.4, bA: -0.9, bB: -0.7, bC: -1.1, bAB: -0.4, bAC: -0.5, bBC: -0.3, bABC: -0.4}
     scene_sd: 0.0
     level_shift: {L0: 1.0, L1: 0.5, L2: 0.0, L3: -0.6, L4: -1.2}
-    dial_slope: {crossings: -0.45, led_px: -0.40, racks: -0.50}
+    dial_slope: {crossings: -0.45, led_px: -0.40, distractors: -0.20, racks: -0.50}
     text_only: 0.70
     no_image: 0.0
     probes: {P1: 0.85, P2: 0.80, P3: 0.55, P4: 0.40}

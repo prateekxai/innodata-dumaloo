@@ -47,13 +47,17 @@ def scene_id_for(base_seed: int) -> str:
 
 
 def offline_target(base_seed: int, hidden_faults: int, max_offline: int) -> int:
-    """Number of offline servers for this base seed, cycling over the feasible counts.
+    """Number of offline servers for this base seed, from a fixed pattern over the feasible counts.
 
-    Cycling by seed keeps offline-set sizes balanced across any run of consecutive seeds
-    (rules.md 6.4; decision D-018) without looking at any model result.
+    The pattern keeps offline-set sizes balanced on the pre-registered seed windows (0-9, 100-124):
+    with up to 2 offline servers the period-5 pattern 1,2,0,1,2 gives 20% empty sets and 40% for
+    each other size (rules.md 6.4: empty <= 30%, no size > 40%); with up to 3 the period-4 pattern
+    1,2,3,0 gives 25% each (decision D-018). It never looks at any model result.
     """
-    feasible = list(range(0, min(hidden_faults, max_offline) + 1))
-    return feasible[base_seed % len(feasible)]
+    top = min(hidden_faults, max_offline)
+    patterns = {0: [0], 1: [1, 1, 0], 2: [1, 2, 0, 1, 2], 3: [1, 2, 3, 0]}
+    pattern = patterns.get(top, list(range(1, top + 1)) + [0])
+    return pattern[base_seed % len(pattern)]
 
 
 @cache

@@ -209,7 +209,6 @@ def _common(layout: LayoutRecord, image: Image.Image, deps: list[str], question:
 
 
 def _build(template: str, k: int, base: int, scene: SceneSpec, scene_hash: str, renderer: Renderer, cfgs: Configs, run_dir: Path) -> list[Built]:
-    pal = cfgs.render["palette"]
     if template == "s1_chart":
         out = []
         for deceptive in (False, True):

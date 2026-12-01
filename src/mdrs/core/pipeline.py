@@ -330,8 +330,11 @@ def generate(req: GenerateRequest, cfgs: Configs, out_dir: Path, progress: Progr
                 progress(f"{scene.scene_id}: {len(result.rendered)} variants, {len(result.pending)} tasks")
 
     _set_level(accepted, rejected, image_dhash, cfgs)
-    accepted = sorted([t for t in accepted + rejected if t.accepted], key=lambda t: t.id)
-    rejected = sorted([t for t in rejected if not t.accepted] + [t for t in accepted if not t.accepted], key=lambda t: t.id)
+    # A set-level check can reject a task that passed every per-task check: re-split everything,
+    # so no task is ever dropped without a record (rules.md 1.6).
+    everything = accepted + rejected
+    accepted = sorted((t for t in everything if t.accepted), key=lambda t: t.id)
+    rejected = sorted((t for t in everything if not t.accepted), key=lambda t: t.id)
     write_jsonl(out_dir / "tasks.jsonl", accepted)
     write_jsonl(out_dir / "rejected.jsonl", rejected)
     write_json(out_dir / "fingerprints.json", dict(sorted(fingerprints.items())))

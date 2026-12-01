@@ -1,0 +1,40 @@
+# Written by `mdrs pilot` (calibration rule in docs/memory.md). Do not edit by hand.
+dials:
+  crossings: 12
+  distractors: 8
+  hidden_faults: 2
+  led_px: 10
+  racks: 8
+  servers_per_rack: 8
+label: L2
+pilot_models:
+- sim-strong
+- sim-weak
+seeds:
+- 100
+- 101
+- 102
+- 103
+- 104
+- 105
+- 106
+- 107
+- 108
+- 109
+- 110
+- 111
+- 112
+- 113
+- 114
+- 115
+- 116
+- 117
+- 118
+- 119
+- 120
+- 121
+- 122
+- 123
+- 124
+selected_by: calibration rule
+simulated: true
