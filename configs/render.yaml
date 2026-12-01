@@ -10,7 +10,7 @@ palette:
   ok: "#2E9E5B"
   warning: "#D99A1E"
   failed: "#D63B3B"
-  off: "#8A8F98"
+  "off": "#8A8F98"
   feed_a: "#2F6FDB"
   feed_b: "#8A4FD6"
   led_well: "#2B2F36"

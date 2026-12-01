@@ -1,7 +1,8 @@
 # Scene sampler ranges and dial levels (design.md 3 and 8, architecture.md 8.3).
 # Deviations from the design table are recorded in docs/memory.md (D-016, D-017):
-#   - racks at L4 is 16 (not 20) and servers_per_rack runs 4..12 (not 10..40), so every level
-#     passes the legibility rules on the 1560 x 1100 canvas and each PDU stays within 24 outlets;
+#   - racks run 4, 6, 8, 10, 12 (design: up to 20) and servers_per_rack 4..12 (design: 10..40), so
+#     every rack rear view keeps 9 px labels, 8 px sockets and a visible unplugged gap in the
+#     780 px rack panel, and each PDU stays within 24 outlets;
 #   - hidden_faults is at least 2 at every level (design: L0 0, L1 1): with fewer, offline-set sizes
 #     can only be 0 or 1, and rules.md 6.4 (empty offline <= 30%, no size > 40%) cannot hold.
 generator_version: datahall-0.1.0
@@ -10,8 +11,8 @@ levels:
   L0: {racks: 4,  servers_per_rack: 4,  crossings: 0,  led_px: 16, distractors: 0,  hidden_faults: 2}
   L1: {racks: 6,  servers_per_rack: 6,  crossings: 6,  led_px: 12, distractors: 4,  hidden_faults: 2}
   L2: {racks: 8,  servers_per_rack: 8,  crossings: 12, led_px: 10, distractors: 8,  hidden_faults: 2}
-  L3: {racks: 12, servers_per_rack: 10, crossings: 20, led_px: 8,  distractors: 12, hidden_faults: 3}
-  L4: {racks: 16, servers_per_rack: 12, crossings: 30, led_px: 6,  distractors: 20, hidden_faults: 3}
+  L3: {racks: 10, servers_per_rack: 10, crossings: 20, led_px: 8,  distractors: 12, hidden_faults: 3}
+  L4: {racks: 12, servers_per_rack: 12, crossings: 30, led_px: 6,  distractors: 20, hidden_faults: 3}
 
 # Dials swept by the dial-sweep mode (one dial varies L0..L4, the others stay at the base level).
 sweep_dials: [crossings, led_px, racks]
