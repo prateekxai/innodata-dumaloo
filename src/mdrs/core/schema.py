@@ -326,7 +326,7 @@ class Score(Model):
     parse_status: Literal["ok", "lenient", "format_error", "excluded"]
     parsed: dict[str, Any] | None
     correct: bool | None  # None when the reply is excluded from accuracy
-    excluded: Literal["api_failure", "truncated"] | None = None
+    excluded: Literal["api_failure", "truncated", "refusal", "fallback"] | None = None
     primary_error: str | None = None
     error_labels: list[str] = Field(default_factory=list)
     details: dict[str, Any] = Field(default_factory=dict)

@@ -9,6 +9,7 @@ with fixed settings, so the PNG bytes depend only on the pixels.
 from __future__ import annotations
 
 import base64
+import contextlib
 import io
 from dataclasses import dataclass
 from functools import cache
@@ -39,7 +40,15 @@ DEFAULT_ARGS = (
     "--disable-skia-runtime-opts",
     "--disable-lcd-text",
     "--disable-gpu",
+    # Memory savers (no effect on pixels): one renderer, no extensions or background work.
+    "--disable-dev-shm-usage",
+    "--disable-extensions",
+    "--disable-background-networking",
+    "--renderer-process-limit=1",
+    "--disable-features=Translate,BackForwardCache,MediaRouter,OptimizationHints",
 )
+
+RENDER_TIMEOUT_MS = 120_000
 
 # Disable every animation and transition and hide the caret before any screenshot.
 FREEZE_CSS = (
@@ -109,6 +118,10 @@ class Renderer:
         from playwright.sync_api import sync_playwright
 
         self._pw = sync_playwright().start()
+        self._launch()
+        return self
+
+    def _launch(self) -> None:
         self._browser = self._pw.chromium.launch(headless=True, args=self.args)
         self._context = self._browser.new_context(
             viewport={"width": self.width, "height": self.height},
@@ -121,7 +134,12 @@ class Renderer:
             offline=True,
         )
         self._context.route("**/*", _abort_unless_data)
-        return self
+
+    def _restart(self) -> None:
+        for closer in (self._context, self._browser):
+            with contextlib.suppress(Exception):  # the browser may already be gone
+                closer.close()
+        self._launch()
 
     def __exit__(
         self,
@@ -131,10 +149,8 @@ class Renderer:
     ) -> None:
         for closer in (self._context, self._browser):
             if closer is not None:
-                try:
+                with contextlib.suppress(Exception):  # shutting down; nothing useful to raise
                     closer.close()
-                except Exception:  # noqa: BLE001 - shutting down; nothing useful to raise
-                    pass
         if self._pw is not None:
             self._pw.stop()
 
@@ -143,10 +159,24 @@ class Renderer:
         return str(self._browser.version) if self._browser is not None else "unknown"
 
     def render(self, html: str) -> RenderResult:
-        """Render one HTML document to pixels and a layout record."""
+        """Render one HTML document to pixels and a layout record.
+
+        A render that times out (the machine is short of memory) restarts the browser and is tried
+        once more; the output does not depend on which attempt produced it.
+        """
         if self._context is None:
             raise RuntimeError("Renderer must be used as a context manager")
+        try:
+            return self._render_once(html)
+        except Exception as err:  # noqa: BLE001 - retried once on a fresh browser
+            if "Timeout" not in type(err).__name__ and "closed" not in str(err).lower():
+                raise
+            self._restart()
+            return self._render_once(html)
+
+    def _render_once(self, html: str) -> RenderResult:
         page = self._context.new_page()
+        page.set_default_timeout(RENDER_TIMEOUT_MS)
         try:
             page.set_content(html, wait_until="load")
             page.add_style_tag(content=FREEZE_CSS)

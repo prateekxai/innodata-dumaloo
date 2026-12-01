@@ -13,7 +13,7 @@ palette:
   "off": "#8A8F98"
   feed_a: "#2F6FDB"
   feed_b: "#8A4FD6"
-  led_well: "#2B2F36"
+  led_well: "#15181C"
   rack_frame: "#3A3F47"
   rack_bg: "#E8EAEE"
   server: "#D5D9E0"
@@ -53,5 +53,11 @@ browser:
     - --disable-skia-runtime-opts
     - --disable-lcd-text
     - --disable-gpu
+    # memory savers (no effect on pixels)
+    - --disable-dev-shm-usage
+    - --disable-extensions
+    - --disable-background-networking
+    - --renderer-process-limit=1
+    - --disable-features=Translate,BackForwardCache,MediaRouter,OptimizationHints
   locale: en-US
   timezone: UTC
