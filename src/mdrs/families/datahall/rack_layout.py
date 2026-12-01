@@ -33,16 +33,29 @@ def _feed_color(feed: str, pal: dict[str, str]) -> str:
 
 
 def rack_elements(
-    scene: SceneSpec, trap_c: int, pal: dict[str, str], sizes: dict[str, Any], mutations: tuple[Mutation, ...] = ()
+    scene: SceneSpec,
+    trap_c: int,
+    pal: dict[str, str],
+    sizes: dict[str, Any],
+    mutations: tuple[Mutation, ...] = (),
+    area: tuple[float, float, float, float] = AREA,
+    panel: tuple[float, float, float, float] = PANEL,
+    title: str = "Rack rear cabling",
+    subtitle: str | None = None,
+    id_prefix: str = "",
 ) -> list[Element]:
+    """Rack rear views laid out in `area` (default: the console's rack panel). `id_prefix` lets one
+    page hold several rack panels (S4 before/after) without repeating data-ids."""
     cols, rows = grid(len(scene.racks))
-    ax, ay, aw, ah = AREA
+    ax, ay, aw, ah = area
     cw, ch = aw / cols, ah / rows
-    subtitle = "True rear view (hot aisle)" if trap_c else "Logical view · Feed A on the left"
+    if subtitle is None:
+        subtitle = "True rear view (hot aisle)" if trap_c else "Logical view · Feed A on the left"
+    px, py, pw, ph = panel
     out: list[Element] = [
-        el("rect", x=PANEL[0], y=PANEL[1], width=PANEL[2], height=PANEL[3], rx=6, fill=pal["panel"], stroke=pal["border"]),
-        text("title:racks", 798, 380, "Rack rear cabling", 13, "Inter", 600, pal["text"]),
-        text(None, 1542, 380, subtitle, 10, "Inter", 400, pal["text_muted"], "end"),
+        el("rect", x=px, y=py, width=pw, height=ph, rx=6, fill=pal["panel"], stroke=pal["border"]),
+        text("title:racks", px + 12, py + 18, title, 13, "Inter", 600, pal["text"]),
+        text(None, px + pw - 12, py + 18, subtitle, 10, "Inter", 400, pal["text_muted"], "end"),
     ]
     all_servers = {s.id: s for r in scene.racks for s in r.servers}
     label_pos: dict[str, tuple[float, float]] = {}
@@ -54,6 +67,10 @@ def rack_elements(
         if m.kind == "overlap_label" and m.value in label_pos and m.target in all_servers:
             x, y = label_pos[m.value]
             out.append(text(f"label:{m.target}", x + 3, y, all_servers[m.target].label, 9, "JetBrains Mono", 400, pal["text"], "middle"))
+    if id_prefix:
+        for item in out:
+            if "data-id" in item["attrs"]:
+                item["attrs"]["data-id"] = id_prefix + item["attrs"]["data-id"]
     return out
 
 

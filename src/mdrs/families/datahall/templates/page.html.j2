@@ -1,0 +1,15 @@
+{%- from "_macros.j2" import emit -%}
+{#- Generic page for the supporting templates: emits every group in order. -#}
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>{{ title }}</title>
+<style>
+{{ font_css | safe }}
+html, body { margin: 0; padding: 0; background: {{ palette.bg }}; overflow: hidden; }
+svg { display: block; }
+</style></head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="{{ width }}" height="{{ height }}" viewBox="0 0 {{ width }} {{ height }}">
+{% for name, elements in groups.items() %}<g id="{{ name }}">{{ emit(elements) }}</g>
+{% endfor %}
+</svg>
+</body></html>
