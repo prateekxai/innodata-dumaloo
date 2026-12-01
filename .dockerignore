@@ -1,0 +1,15 @@
+# Keep secrets, local environments, generated runs and the web app out of the factory image.
+.env
+.env.*
+.git
+.venv
+out
+results
+tasks
+web
+references
+**/__pycache__
+.pytest_cache
+.ruff_cache
+.hypothesis
+*.log

@@ -122,7 +122,7 @@ def _answer_labels(scene: SceneSpec, q: QuestionSpec) -> list[str]:
 def _task(
     scene: SceneSpec, scene_hash: str, q: QuestionSpec, r: Rendered, sol: HeroSolution, level_label: str, cfgs: Configs
 ) -> Task:
-    suffix = "hero" if q.template.startswith("hero") else q.params.get("probe", q.template).lower()
+    suffix = {"hero_pdu_failure": "hero", "hero_contrast": "contrast"}.get(q.template) or str(q.params.get("probe", q.template)).lower()
     return Task(
         id=f"{scene.scene_id}-{r.cell}-{suffix}",
         template=q.template,
@@ -209,6 +209,72 @@ def _determinism(
     return out
 
 
+@dataclass
+class SceneResult:
+    """Everything built for one scene: its rendered variants and tasks awaiting the group checks."""
+
+    scene: SceneSpec
+    scene_hash: str
+    sol: HeroSolution
+    plan: TopologyPlan
+    rendered: list[Rendered]
+    pending: list[tuple[Task, dict[str, CheckResult]]]
+
+    def finish(self, det: dict[str, CheckResult]) -> list[Task]:
+        """Attach determinism and invariance; return the tasks with their validation."""
+        inv = group_checks.invariance([t for t, _ in self.pending])
+        out = []
+        for task, checks in self.pending:
+            checks = {**checks, "determinism": det[task.cell or ""], "invariance": inv[task.id]}
+            ordered = {k: checks[k] for k in CHECK_ORDER if k in checks}
+            out.append(task.model_copy(update={"validation": ordered}))
+        return out
+
+    def fingerprint(self, task: Task) -> dict[str, Any]:
+        return task_fingerprint(task, [r.layout_hash for r in self.rendered if r.image_key in task.images])
+
+    def dhashes(self) -> dict[str, tuple[str, str, int]]:
+        return {r.image_key: (self.scene.scene_id, r.cell, r.dhash) for r in self.rendered}
+
+
+def process_scene(
+    scene: SceneSpec,
+    renderer: Renderer,
+    cfgs: Configs,
+    out_dir: Path,
+    cells: tuple[str, ...],
+    probe_cells: tuple[str, ...],
+    level_label: str,
+    ocr: bool,
+    template: str = "hero_pdu_failure",
+) -> SceneResult:
+    """Write the scene (data first), render its variants, build and check its tasks."""
+    scene_path = out_dir / "scenes" / f"{scene.scene_id}.json"
+    scene_hash = write_canonical(scene_path, scene)  # data first: before any pixel
+    sol = solve_s1(scene)
+    plan = plan_topology(scene, cfgs.render["fairness"])
+    rendered: list[Rendered] = []
+    for variant in trapmod.expand(scene.scene_id, scene_hash, cells):
+        r = render_variant(renderer, scene, variant.traps, plan, cfgs, out_dir)
+        r.checks = _image_checks(scene, r, cfgs)
+        rendered.append(r)
+    pending: list[tuple[Task, dict[str, CheckResult]]] = []
+    for r in rendered:
+        hero = hero_question(scene, sol, r.traps)
+        if template != hero.template:
+            hero = QuestionSpec(template, hero.text, hero.example, hero.answer, hero.depends_on, hero.trace, hero.params)
+        questions = [hero]
+        if r.cell in probe_cells:
+            questions += probe_questions(scene, sol)
+        texts = sorted({d for q in questions for d in q.depends_on})
+        ocr_by_q = _ocr(r, questions, texts, ocr)
+        for q in questions:
+            task = _task(scene, scene_hash, q, r, sol, level_label, cfgs)
+            checks = _task_checks(task, q, scene, scene_path, sol, r, ocr_by_q[q.template], cfgs, out_dir)
+            pending.append((task, checks))
+    return SceneResult(scene, scene_hash, sol, plan, rendered, pending)
+
+
 def generate(req: GenerateRequest, cfgs: Configs, out_dir: Path, progress: Progress | None = None) -> dict[str, Any]:
     """Generate, render and validate a set of base scenes; write the run folder; return the summary."""
     started = time.perf_counter()
@@ -240,52 +306,28 @@ def generate(req: GenerateRequest, cfgs: Configs, out_dir: Path, progress: Progr
         for seed in req.seeds:
             t0 = time.perf_counter()
             scene, rejections = sample_scene(seed, req.level, dials, cfgs.datahall, cfgs.generator_version)
-            scene_path = out_dir / "scenes" / f"{scene.scene_id}.json"
-            scene_hash = write_canonical(scene_path, scene)  # data first: before any pixel
-            sol = solve_s1(scene)
-            plan = plan_topology(scene, cfgs.render["fairness"])
-            rendered: list[Rendered] = []
-            for variant in trapmod.expand(scene.scene_id, scene_hash, req.cells):
-                r = render_variant(renderer, scene, variant.traps, plan, cfgs, out_dir)
-                r.checks = _image_checks(scene, r, cfgs)
-                rendered.append(r)
-                image_dhash[r.image_key] = (scene.scene_id, r.cell, r.dhash)
-            det = _determinism(scene, scene_hash, rendered, req.determinism_share, renderer, cfgs, req.level, dials)
-            scene_tasks: list[tuple[Task, dict[str, CheckResult]]] = []
-            for r in rendered:
-                questions = [hero_question(scene, sol, r.traps)]
-                if r.cell in req.probe_cells:
-                    questions += probe_questions(scene, sol)
-                texts = sorted({d for q in questions for d in q.depends_on})
-                ocr_by_q = _ocr(r, questions, texts, req.ocr)
-                for q in questions:
-                    task = _task(scene, scene_hash, q, r, sol, level_label, cfgs)
-                    checks = _task_checks(task, q, scene, scene_path, sol, r, ocr_by_q[q.template], cfgs, out_dir)
-                    checks["determinism"] = det[r.cell]
-                    scene_tasks.append((task, checks))
-            inv = group_checks.invariance([t for t, _ in scene_tasks])
-            for task, checks in scene_tasks:
-                checks["invariance"] = inv[task.id]
-                ordered = {k: checks[k] for k in CHECK_ORDER if k in checks}
-                done = task.model_copy(update={"validation": ordered})
-                (accepted if done.accepted else rejected).append(done)
-                fingerprints[done.id] = task_fingerprint(done, [r.layout_hash for r in rendered if r.image_key in done.images])
+            result = process_scene(scene, renderer, cfgs, out_dir, req.cells, req.probe_cells, level_label, req.ocr)
+            det = _determinism(scene, result.scene_hash, result.rendered, req.determinism_share, renderer, cfgs, req.level, dials)
+            for task in result.finish(det):
+                (accepted if task.accepted else rejected).append(task)
+                fingerprints[task.id] = result.fingerprint(task)
+            image_dhash.update(result.dhashes())
             gen_log.append(
                 {
                     "base_seed": seed,
                     "scene_id": scene.scene_id,
-                    "scene_hash": scene_hash,
+                    "scene_hash": result.scene_hash,
                     "attempts": len(rejections) + 1,
                     "rejected_attempts": [{"attempt": x.attempt, "reason": x.reason} for x in rejections],
-                    "crossings_planned": plan.crossings,
+                    "crossings_planned": result.plan.crossings,
                     "crossings_target": dials.crossings,
-                    "offline": len(sol.offline),
-                    "at_risk": len(sol.at_risk),
+                    "offline": len(result.sol.offline),
+                    "at_risk": len(result.sol.at_risk),
                 }
             )
             timings[scene.scene_id] = round(time.perf_counter() - t0, 2)
             if progress:
-                progress(f"{scene.scene_id}: {len(rendered)} variants, {len(scene_tasks)} tasks")
+                progress(f"{scene.scene_id}: {len(result.rendered)} variants, {len(result.pending)} tasks")
 
     _set_level(accepted, rejected, image_dhash, cfgs)
     accepted = sorted([t for t in accepted + rejected if t.accepted], key=lambda t: t.id)

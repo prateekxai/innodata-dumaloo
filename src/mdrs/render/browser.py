@@ -11,12 +11,15 @@ from __future__ import annotations
 import base64
 import contextlib
 import io
+import struct
+import zlib
 from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
 from types import TracebackType
 from typing import Any
 
+import numpy as np
 from PIL import Image
 
 from ..core.schema import LayoutElement, LayoutRecord, Viewport
@@ -82,10 +85,26 @@ class RenderResult:
 
 
 def encode_png(image: Image.Image) -> bytes:
-    """PNG bytes that depend only on the RGB pixels: no metadata, fixed compression."""
-    buffer = io.BytesIO()
-    image.convert("RGB").save(buffer, format="PNG", optimize=False, compress_level=6)
-    return buffer.getvalue()
+    """PNG bytes that depend only on the RGB pixels and the pinned Python (decision D-022).
+
+    Pillow's PNG writer uses whichever zlib its wheel or distribution links (zlib-ng on one machine,
+    classic zlib on another), so the same pixels can compress to different bytes. This encoder uses
+    Python's own zlib (classic, fixed by the pinned interpreter), the PNG "Up" filter on every row,
+    and no metadata chunks, so identical pixels always give identical files.
+    """
+    rgb = np.asarray(image.convert("RGB"), dtype=np.uint8)
+    h, w, _ = rgb.shape
+    rows = rgb.reshape(h, w * 3)
+    up = np.empty_like(rows)
+    up[0] = rows[0]
+    up[1:] = rows[1:] - rows[:-1]  # uint8 arithmetic wraps modulo 256, as the filter requires
+    filtered = np.hstack([np.full((h, 1), 2, dtype=np.uint8), up]).tobytes()
+
+    def chunk(tag: bytes, payload: bytes) -> bytes:
+        return struct.pack(">I", len(payload)) + tag + payload + struct.pack(">I", zlib.crc32(tag + payload) & 0xFFFFFFFF)
+
+    header = struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"IDAT", zlib.compress(filtered, 6)) + chunk(b"IEND", b"")
 
 
 class Renderer:
