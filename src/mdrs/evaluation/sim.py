@@ -92,8 +92,16 @@ class SimModel:
 
     def _wrong(self, task: Task, scene: SceneSpec | None, r: random.Random) -> Any:
         v = task.answer.value
-        if task.answer.type == "set_pair" and scene is not None:
-            return _wrong_hero(scene, v, self.mix, r)
+        if task.answer.type == "set_pair":
+            if scene is not None:
+                return _wrong_hero(scene, v, self.mix, r)
+            # No scene to draw a realistic error from: drop one at-risk server or add an unknown one.
+            risk = sorted(v["at_risk"])
+            if risk and r.random() < 0.5:
+                risk.remove(r.choice(risk))
+            else:
+                risk.append("R99-S99")
+            return {"offline": list(v["offline"]), "at_risk": sorted(risk)}
         if task.answer.type == "label":
             if str(v).startswith("PDU-") and scene is not None:
                 others = [p.id for p in scene.power.pdus if p.id != v]
