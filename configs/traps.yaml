@@ -1,0 +1,20 @@
+# Trap definitions and the default factorial (design.md 7, architecture.md 8.1).
+# Traps change presentation only; the scene and the answer never change (rules.md 1.7).
+traps:
+  A:
+    name: state cue
+    off: tile with state text, icon and colored border
+    on: color-only LED of led_px diameter
+  B:
+    name: change evidence
+    off: alarm log lists the failure event
+    on: no log; compare the 08:00 and 16:00 snapshots (distractor changes present in both cases)
+  C:
+    name: topology and orientation
+    off: clean ordered topology tree; logical rack view (feed A on the left)
+    on: crossing, mirrored topology; true rear rack view (feed A on the right)
+
+# Fixed variant order (design.md 7).
+order: [A0B0C0, A1B0C0, A0B1C0, A0B0C1, A1B1C0, A1B0C1, A0B1C1, A1B1C1]
+base_cell: A0B0C0
+all_on_cell: A1B1C1

@@ -1,0 +1,57 @@
+# Viewport, fonts, browser flags and the palette (design.md 4 and 5, architecture.md 7.3).
+canvas: {width: 1560, height: 1100, device_scale_factor: 1}
+
+palette:
+  bg: "#F4F5F7"
+  panel: "#FFFFFF"
+  border: "#C9CDD4"
+  text: "#1F2328"
+  text_muted: "#5B6270"
+  ok: "#2E9E5B"
+  warning: "#D99A1E"
+  failed: "#D63B3B"
+  off: "#8A8F98"
+  feed_a: "#2F6FDB"
+  feed_b: "#8A4FD6"
+  led_well: "#2B2F36"
+  rack_frame: "#3A3F47"
+  rack_bg: "#E8EAEE"
+  server: "#D5D9E0"
+  strip: "#4A505A"
+  tint_ok: "#EAF6EF"
+  tint_warning: "#FBF3E4"
+  tint_failed: "#FCEBEB"
+  tint_off: "#F0F1F3"
+
+fonts:
+  ui: Inter
+  mono: JetBrains Mono
+
+sizes:
+  min_text_px: 9          # rules.md 5.5
+  min_title_px: 11
+  min_led_px: 6
+  min_port_px: 8
+  min_stroke_px: 1.5
+  unplugged_gap_px: 12    # plug hangs at least this far from its socket (>= 10, design.md 6.4)
+
+fairness:
+  min_crossing_deg: 30
+  min_parallel_px: 6
+  min_text_contrast: 4.5
+  min_led_contrast: 3.0
+  # Text and LED floors after a provider resizes the image (legibility_after_resize).
+  min_text_px_after_resize: 9
+  min_led_px_after_resize: 6
+  default_max_long_edge: 1568   # most conservative provider limit until verified (AGENT_PROMPT 6, stage 3)
+
+browser:
+  args:
+    - --force-color-profile=srgb
+    - --font-render-hinting=none
+    - --hide-scrollbars
+    - --disable-skia-runtime-opts
+    - --disable-lcd-text
+    - --disable-gpu
+  locale: en-US
+  timezone: UTC

@@ -1,0 +1,25 @@
+# Evaluation settings (design.md 11, architecture.md 11.2, rules.md 8).
+system_prompt: >-
+  You are an operations assistant reviewing a data center console image. Answer only from what is
+  shown. Reply with JSON only, matching the requested format exactly.
+no_image_preamble: >-
+  This question is about a data center console image that you cannot see. Give your best guess
+  anyway.
+text_only_preamble: >-
+  Instead of an image, here is a structured text description of the data center console.
+settings:
+  temperature: 0          # sent only to models that accept it (models.yaml: temperature)
+  max_tokens: 64000       # start high; a `length` finish reason is flagged truncated, never scored
+  timeout_s: 600
+retries:
+  attempts: 5             # rules.md 8.4
+  base_delay_s: 2.0
+  max_delay_s: 60.0
+  retry_on: [429, 500, 502, 503, 504, 529, timeout, connection]
+concurrency: 4
+# Conditions per task family. Probes, contrast twins and supporting templates are their own tasks.
+conditions:
+  hero: [image, no_image, text_only]
+  probe: [image]
+  contrast: [contrast]
+  supporting: [image]

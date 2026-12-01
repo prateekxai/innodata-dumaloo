@@ -1,0 +1,44 @@
+# Scene sampler ranges and dial levels (design.md 3 and 8, architecture.md 8.3).
+# Deviations from the design table are recorded in docs/memory.md (D-016, D-017):
+#   - racks at L4 is 16 (not 20) and servers_per_rack runs 4..12 (not 10..40), so every level
+#     passes the legibility rules on the 1560 x 1100 canvas and each PDU stays within 24 outlets;
+#   - hidden_faults is at least 2 at every level (design: L0 0, L1 1): with fewer, offline-set sizes
+#     can only be 0 or 1, and rules.md 6.4 (empty offline <= 30%, no size > 40%) cannot hold.
+generator_version: datahall-0.1.0
+
+levels:
+  L0: {racks: 4,  servers_per_rack: 4,  crossings: 0,  led_px: 16, distractors: 0,  hidden_faults: 2}
+  L1: {racks: 6,  servers_per_rack: 6,  crossings: 6,  led_px: 12, distractors: 4,  hidden_faults: 2}
+  L2: {racks: 8,  servers_per_rack: 8,  crossings: 12, led_px: 10, distractors: 8,  hidden_faults: 2}
+  L3: {racks: 12, servers_per_rack: 10, crossings: 20, led_px: 8,  distractors: 12, hidden_faults: 3}
+  L4: {racks: 16, servers_per_rack: 12, crossings: 30, led_px: 6,  distractors: 20, hidden_faults: 3}
+
+# Dials swept by the dial-sweep mode (one dial varies L0..L4, the others stay at the base level).
+sweep_dials: [crossings, led_px, racks]
+
+sampler:
+  rack_height_u: 42
+  server_height_u: 2
+  pdu_outlets: 24
+  pdu_group_min: 2          # racks per PDU on one feed
+  pdu_group_max: 4
+  min_fill: 0.75            # each rack holds between min_fill * servers_per_rack and servers_per_rack servers
+  switches: [2, 4]
+  # Hidden-fault kinds (design.md 3.1 step 6). The number of "offline" faults per scene cycles
+  # with the base seed over the feasible counts, so offline-set sizes stay balanced (D-018).
+  decoy_share_of_remaining: 0.75   # the rest of non-offline faults unplug the failing feed's own PSU
+  max_offline: 3
+  min_at_risk: 2
+  max_attempts: 20
+  event_window: ["09:00", "15:30"]
+  info_log_entries: [2, 4]
+  inlet_c: [21.0, 26.5]
+  distractor_delta_c: [0.8, 3.5]
+  switch_gbps: [4.0, 38.0]
+  switch_warning_min_distractors: 4
+
+answer_balance:
+  max_id_share_offline: 0.10       # no server id in more than 10% of hero offline sets
+  max_size_share: 0.40             # no offline-set size in more than 40% of hero tasks
+  max_empty_offline_share: 0.30
+  min_tasks_for_balance: 10
