@@ -38,6 +38,8 @@ Living project memory for the team and AI coding agents. Read this first in ever
 
 **As of:** 2 Dec 2026. **Phase:** Phases 0-4 built offline in autonomous mode; everything that needs keys is DEFERRED TO RUNBOOK.
 
+Evidence snapshot: simulated final run 650 tasks, 0 rejected (400 hero/probe candidates, 25 per cell; 50 contrast twins; 200 supporting); `mdrs rebuild --tasks samples/ci` identical in Docker, on the host and from a clean clone (`scripts/repro_clean_clone.sh`), and in GitHub's `repro-docker` job; local tests 68 passed (37 unit, 9 property, 5 API, 16 mutation, 1 e2e) plus vtf's 65. Estimated real-run cost (prices TO VERIFY): pilot $2.88 per configuration (1-9), final $98.13 (4 models x 700 jobs), sweep $11.52; about $113 typical, $136 worst case.
+
 | Phase | Status | Gate |
 |---|---|---|
 | 0 Setup | Done (offline parts) | G0 self-evaluated below |

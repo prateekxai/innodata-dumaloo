@@ -58,7 +58,7 @@ Record the answer in `docs/memory.md` (AS-5).
     organizer template). Use only numbers from `results/` (rules.md 9.7).
 
 ## 9. Submit (6 Dec)
-14. 10:00 IST code freeze: `make check` must pass; CI green on `main`.
+14. 10:00 IST code freeze: `make check` must pass; CI green on `main`. (`make check` reads CI status with `gh`; run `gh auth switch --user prateekxai` first if another account is active.)
 15. Make the repository public (it is private now) and tag: `git tag submission-2026-12-06 && git push origin submission-2026-12-06`.
 16. Fill the form and submit by 12:00 IST (hard stop 14:00 IST). Save a confirmation screenshot and
     note it in `docs/memory.md`. Further work goes to a `finale` branch.
