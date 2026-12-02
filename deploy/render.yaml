@@ -1,0 +1,15 @@
+# Render blueprint for the API (alternative to Cloud Run). render.com -> New -> Blueprint.
+# Secrets are set in the Render dashboard (sync: false), never in this file.
+services:
+  - type: web
+    name: mdrs-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile.api
+    plan: standard
+    healthCheckPath: /health
+    envVars:
+      - {key: ALLOWED_ORIGINS, value: "https://mdrs-datahall.pages.dev"}
+      - {key: MDRS_FRESH_RATE_LIMIT, value: "5"}
+      - {key: MDRS_FRESH_MODELS, value: "mock"}
+      - {key: DATABASE_URL, sync: false}
+      - {key: R2_PUBLIC_BASE_URL, sync: false}

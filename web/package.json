@@ -1,0 +1,22 @@
+{
+  "name": "mdrs-datahall-web",
+  "version": "0.1.0",
+  "description": "MDRS DataHall showcase: results, task explorer, model profiles and Beat the AI (static export).",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "npx --yes serve out"
+  },
+  "dependencies": {
+    "next": "^14.2.25",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20.17.0",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "typescript": "^5.6.3"
+  }
+}

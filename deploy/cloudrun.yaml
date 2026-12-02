@@ -1,0 +1,29 @@
+# Google Cloud Run service for the API (architecture.md 14). Apply with:
+#   gcloud run services replace deploy/cloudrun.yaml --region asia-south1 --project $GCP_PROJECT
+# Create the secrets first (gcloud secrets create ...): DATABASE_URL and, only for live /fresh
+# calls to real models, the provider keys. Replace PROJECT_ID below.
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: mdrs-api
+spec:
+  template:
+    metadata:
+      annotations:
+        autoscaling.knative.dev/minScale: "0"
+        autoscaling.knative.dev/maxScale: "2"
+    spec:
+      containerConcurrency: 4
+      timeoutSeconds: 300
+      containers:
+        - image: gcr.io/PROJECT_ID/mdrs-api
+          ports: [{containerPort: 8080}]
+          resources:
+            limits: {memory: 2Gi, cpu: "1"}
+          env:
+            - {name: ALLOWED_ORIGINS, value: "https://mdrs-datahall.pages.dev"}
+            - {name: MDRS_FRESH_RATE_LIMIT, value: "5"}
+            - {name: MDRS_FRESH_MODELS, value: "mock"}
+            - name: DATABASE_URL
+              valueFrom: {secretKeyRef: {name: mdrs-database-url, key: latest}}
+            - {name: R2_PUBLIC_BASE_URL, value: "https://images.example.invalid"}

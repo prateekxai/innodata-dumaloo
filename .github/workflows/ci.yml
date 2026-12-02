@@ -1,0 +1,114 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  UV_VERSION: "0.13.7"
+
+jobs:
+  lint-type:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with: {version: "${{ env.UV_VERSION }}"}
+      - run: uv sync --locked
+      - name: ruff
+        run: uv run ruff check .
+      - name: pyright
+        run: uv run pyright
+
+  unit-property:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with: {version: "${{ env.UV_VERSION }}"}
+      - run: uv sync --locked
+      - name: Chromium for the browser tests
+        run: uv run playwright install --with-deps chromium --only-shell
+      - name: unit, property (S1 == S2 on 1,000 seeds; S3 on rendered seeds; effect recovery), API
+        env: {MDRS_S3_SEEDS: "15"}
+        run: uv run pytest tests/unit tests/property tests/service -v
+
+  mutation:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with: {version: "${{ env.UV_VERSION }}"}
+      - run: uv sync --locked
+      - run: uv run playwright install --with-deps chromium --only-shell
+      - name: every rules.md 7.4 mutation is caught
+        run: uv run pytest tests/mutation -v
+
+  vtf-tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with: {version: "${{ env.UV_VERSION }}"}
+      - run: sudo apt-get update -q && sudo apt-get install -y -q tesseract-ocr
+      - run: uv sync --locked
+      - name: reused vtf test suite stays green
+        run: uv run pytest tests/vtf -q
+
+  repro-docker:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build the factory image (pinned base by digest)
+        uses: docker/build-push-action@v6
+        with: {context: ., tags: mdrs-factory, load: true, cache-from: type=gha, cache-to: "type=gha,mode=max"}
+      - name: Regenerate samples inside Docker and compare every fingerprint
+        run: |
+          for run in samples/*/; do
+            [ -f "$run/fingerprints.json" ] || continue
+            docker run --rm -v "$PWD/samples:/app/samples" mdrs-factory rebuild --tasks "$run" | tee rebuild.json
+            grep -q '"identical": true' rebuild.json
+          done
+      - name: Determinism spike inside Docker (3 renders, identical hashes)
+        run: docker run --rm --entrypoint python mdrs-factory -m mdrs.render.spike --runs 3 --out /tmp/spike
+      - name: S3 agreement on more rendered seeds, inside the pinned image
+        run: docker run --rm -e MDRS_S3_SEEDS=30 --entrypoint pytest mdrs-factory tests/property/test_s3_and_invariance.py -q
+
+  e2e-smoke:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with: {context: ., tags: mdrs-factory, load: true, cache-from: type=gha}
+      - name: mdrs fresh --seed 4242 --model mock (build, validate, evaluate one scene)
+        run: |
+          mkdir -p out
+          docker run --rm -v "$PWD/out:/app/out" mdrs-factory fresh --seed 4242 --model mock --out out/fresh | tee fresh.json
+          grep -q '"rejected": 0' fresh.json
+      - name: Simulated pipeline on two scenes (generate, validate, eval, analyze, report)
+        run: |
+          docker run --rm -v "$PWD/out:/app/out" mdrs-factory generate --seeds 0-1 --contrast base,allon --supporting 1 --out out/ci
+          docker run --rm -v "$PWD/out:/app/out" mdrs-factory validate --tasks out/ci
+          docker run --rm -v "$PWD/out:/app/out" mdrs-factory eval --tasks out/ci --models mock,sim-strong,sim-weak
+          docker run --rm -v "$PWD/out:/app/out" mdrs-factory analyze --results out/ci/results --tasks out/ci --resamples 500
+          docker run --rm -v "$PWD/out:/app/out" mdrs-factory report --results out/ci/results --tasks out/ci
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: e2e-outputs, path: "out/ci/*.json\nout/ci/results/report.html\nfresh.json"}
+
+  web-build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: "22", cache: npm, cache-dependency-path: web/package-lock.json}
+      - run: npm ci
+        working-directory: web
+      - run: npm run build
+        working-directory: web
