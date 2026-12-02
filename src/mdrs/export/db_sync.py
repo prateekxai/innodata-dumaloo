@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
-from typing import Any
+from typing import Any, LiteralString, cast
 
 from ..core.hashing import read_json
 from ..core.runio import read_jsonl, read_tasks
@@ -76,7 +76,7 @@ def sync(tasks_dir: Path, results_dir: Path | None, r2: bool, dry_run: bool) -> 
 
     with psycopg.connect(url) as conn, conn.cursor() as cur:
         for sql in sorted((ROOT / "migrations").glob("*.sql")):
-            cur.execute(sql.read_text())
+            cur.execute(cast(LiteralString, sql.read_text()))  # trusted files from migrations/
         run = rows["runs"][0]
         cur.execute(
             "insert into runs (id, git_sha, generator_version, simulated, config) values (%s,%s,%s,%s,%s) "

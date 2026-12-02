@@ -88,7 +88,7 @@ def _node(node_id: str, cx: float, cy: float, w: float, h: float, label: str, pa
             stroke=pal["text_muted"],
             stroke_width=1.2,
         ),
-        text(f"topo:label:{node_id}", cx, cy, label, 10, "JetBrains Mono", 400, pal["text"], "middle"),
+        text(f"topo:label:{node_id}", cx, cy, label, 10, "Inter", 600, pal["text"], "middle"),
     ]
 
 

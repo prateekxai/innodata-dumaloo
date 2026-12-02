@@ -93,13 +93,14 @@ def gee_interaction(m: np.ndarray, scenes: list[str]) -> dict[str, Any]:
             if not np.isnan(m[i, j]):
                 rows.append({"scene": scene, "A": int(cell[1]), "B": int(cell[3]), "C": int(cell[5]), "correct": int(m[i, j])})
     df = pd.DataFrame(rows)
-    if df.empty or df["correct"].nunique() < 2:
+    if df.empty or len(set(df["correct"].tolist())) < 2:
         return {"error": "all replies share one outcome; the model cannot be fitted"}
     try:
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             model = smf.gee("correct ~ A * B * C", groups="scene", data=df, family=sm.families.Binomial(), cov_struct=sm.cov_struct.Exchangeable())
             fit = model.fit()
+        assert fit is not None
         ci = fit.conf_int()
         return {
             term: {"coef": clean(fit.params[term]), "lo": clean(ci.loc[term, 0]), "hi": clean(ci.loc[term, 1]), "p": clean(fit.pvalues[term])}

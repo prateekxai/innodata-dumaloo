@@ -143,7 +143,7 @@ class AnthropicClient:
         except (a.APIConnectionError, a.APITimeoutError) as err:
             raise RetryableError(f"connection: {err}") from err
         stop = msg.stop_reason
-        text = "".join(b.text for b in msg.content if getattr(b, "type", "") == "text")
+        text = "".join(str(getattr(b, "text", "")) for b in msg.content if b.type == "text")
         status: ReplyStatus = "truncated" if stop == "max_tokens" else "refusal" if stop == "refusal" else "ok"
         return RawReply(
             text=text.strip(),

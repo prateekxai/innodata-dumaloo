@@ -1,5 +1,5 @@
 from mdrs.core.dials import level_dials
-from mdrs.core.schema import Answer, ModelReply, Task, TrapFlags
+from mdrs.core.schema import Answer, ModelReply, ReplyStatus, Task, TrapFlags
 from mdrs.evaluation.parser import parse_reply
 from mdrs.evaluation.scoring import hero_labels, score_reply
 from mdrs.families.datahall.questions.hero import EXAMPLE, hero_question
@@ -50,7 +50,7 @@ def _hero_task(cfgs, seed=5):
     return scene, sol, task
 
 
-def _reply(text, status="ok"):
+def _reply(text: str, status: ReplyStatus = "ok") -> ModelReply:
     return ModelReply(model="m", provider="mock", condition="image", task_id="t", raw=text, status=status, cache_key="k")
 
 
@@ -66,7 +66,8 @@ def test_hero_exact_match_scoring(cfgs):
 
 def test_excluded_replies_are_never_wrong(cfgs):
     scene, _, task = _hero_task(cfgs)
-    for status, label in (("truncated", "truncated"), ("api_error", "api_failure"), ("refusal", "refusal")):
+    cases: list[tuple[ReplyStatus, str]] = [("truncated", "truncated"), ("api_error", "api_failure"), ("refusal", "refusal")]
+    for status, label in cases:
         s = score_reply(task, _reply("", status), scene)
         assert s.correct is None and s.excluded == label
 

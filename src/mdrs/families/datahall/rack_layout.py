@@ -66,7 +66,7 @@ def rack_elements(
     for m in mutations:
         if m.kind == "overlap_label" and m.value in label_pos and m.target in all_servers:
             x, y = label_pos[m.value]
-            out.append(text(f"label:{m.target}", x + 3, y, all_servers[m.target].label, 9, "JetBrains Mono", 400, pal["text"], "middle"))
+            out.append(text(f"label:{m.target}", x + 3, y, all_servers[m.target].label, 9, "Inter", 600, pal["text"], "middle"))
     if id_prefix:
         for item in out:
             if "data-id" in item["attrs"]:
@@ -88,7 +88,7 @@ def _rack(
 ) -> list[Element]:
     fx, fy, fw, fh = cx + 4, cy + 20, cw - 8, ch - 26
     out: list[Element] = [
-        text(f"racktitle:{rack.id}", cx + cw / 2, cy + 10, rack.id, 11, "JetBrains Mono", 700, pal["text"], "middle"),
+        text(f"racktitle:{rack.id}", cx + cw / 2, cy + 10, rack.id, 11, "Inter", 700, pal["text"], "middle"),
         el("rect", f"rack:{rack.id}", "rack", x=fx, y=fy, width=fw, height=fh, rx=2, fill=pal["rack_bg"], stroke=pal["rack_frame"], stroke_width=2),
     ]
     left_feed, right_feed = ("B", "A") if trap_c else ("A", "B")
@@ -114,7 +114,7 @@ def _rack(
             if mutation_of(mutations, "clip_label", server.id) is not None:
                 lx = 1560 - 4.0
             label_pos[server.id] = (lx, ymid)
-            out.append(text(f"label:{server.id}", lx, ymid, server.label, 9, "JetBrains Mono", 400, pal["text"], "middle"))
+            out.append(text(f"label:{server.id}", lx, ymid, server.label, 9, "Inter", 600, pal["text"], "middle"))
         for psu in server.psus:
             left = (psu.feed == left_feed)
             out += _psu(rack, server, psu, left, strips[psu.feed], ymid, body_x0, body_x1, gap, pal, mutations)

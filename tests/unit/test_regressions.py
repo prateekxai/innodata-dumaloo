@@ -45,3 +45,20 @@ def test_set_level_rejection_is_recorded(tmp_path):
     assert out.returncode == 0, out.stderr
     assert out.stdout.split()[-2:] == ["0", "1"]
     assert (tmp_path / "rejected.jsonl").read_text().count('"forced"') == 1
+
+
+@pytest.mark.browser
+def test_different_scenes_are_not_near_duplicates(renderer, cfgs):
+    """Bug: a whole-image dhash called different scenes near-copies (seeds 101 and 119, 102 and 104)."""
+    from mdrs.core.pipeline import DEDUP_REGION
+    from mdrs.core.schema import TrapFlags
+    from mdrs.core.vtf_adapter import dhash
+    from mdrs.families.datahall.html import render_html
+    from mdrs.families.datahall.render_spec import build_render_model
+
+    def h(seed: int, cell: str) -> int:
+        scene, _ = sample_scene(seed, "L2", level_dials("L2", cfgs.datahall), cfgs.datahall, cfgs.generator_version)
+        return dhash(renderer.render(render_html(build_render_model(scene, TrapFlags.from_cell(cell), cfgs.render))).image.crop(DEDUP_REGION))
+
+    assert (h(101, "A1B0C0") ^ h(119, "A1B0C0")).bit_count() > 8
+    assert (h(102, "A0B0C1") ^ h(104, "A0B0C1")).bit_count() > 8

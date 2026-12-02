@@ -9,7 +9,7 @@ tasks unchanged. vtf APIs used (read from src/vtf, upstream commit eda34629):
   `Question(template, skill, text, params, depends_on)` and `Solution(answer, trace, margins)`
 - `vtf.validators.grounding.GroundingGate(min_font_px, min_mark_px, overlap_tol_px, clean_text).check`
 - `vtf.validators.dedup.dhash(image)` and `DedupGate(max_hamming)`
-- `vtf.evidence.ocr.read_label(image, item)`, `tesseract_path()`, `tesseract_version()`
+- `vtf.evidence.ocr.read_label(image, item)`, `matches(expected, got)`, `tesseract_path()`, `tesseract_version()`
 - `vtf.evidence.audit.wilson(k, n)`
 - `vtf.core.capture.photograph(image, layout, capture)` and `sample_capture(rng, cfg)` (photo mode)
 """
@@ -26,7 +26,7 @@ from vtf.core.family import Candidate, Question, Solution
 from vtf.core.schema import Answer as VtfAnswer
 from vtf.core.schema import BBox, LayoutItem, LayoutManifest
 from vtf.evidence.audit import wilson
-from vtf.evidence.ocr import read_label, tesseract_path, tesseract_version
+from vtf.evidence.ocr import matches, read_label, tesseract_path, tesseract_version
 from vtf.validators.dedup import DedupGate, dhash
 from vtf.validators.grounding import GroundingGate
 
@@ -100,10 +100,18 @@ def tesseract_available() -> bool:
     return tesseract_path() is not None
 
 
+# Characters Tesseract returns for a small monospace "S" (decision D-038); vtf's own folding
+# (`evidence/ocr.py::normalize`) covers o/0, l/1, s/5 and similar, but not these.
+EXTRA_CONFUSABLES = str.maketrans({"$": "S", "§": "S"})
+
+
 def ocr_label(image: Image.Image, el: LayoutElement) -> tuple[str, bool]:
-    """vtf's OCR read-back of one text element: (text read, matched)."""
+    """vtf's OCR read-back of one text element: (text read, matched). A miss is compared once more
+    after folding EXTRA_CONFUSABLES, with vtf's own `matches`."""
     got, attempt, _ = read_label(image.convert("RGB"), item_for(el))
-    return got, attempt > 0
+    if attempt > 0:
+        return got, True
+    return got, matches(el.text or "", got.translate(EXTRA_CONFUSABLES))
 
 
 def photo_twin(image: Image.Image, layout: LayoutRecord, seed: int, cfg: dict[str, Any] | None = None) -> tuple[Image.Image, LayoutManifest, dict[str, Any]]:

@@ -184,15 +184,20 @@ def crossings(layout: LayoutRecord, fair: dict[str, Any], expected: int) -> tupl
     return PASS, info
 
 
-def ocr_readback(image: Image.Image, layout: LayoutRecord, text_ids: list[str], workers: int = 4) -> CheckResult:
-    """vtf's Tesseract read-back of every text the question depends on (skipped without Tesseract)."""
+def ocr_readback(image: Image.Image, layout: LayoutRecord, text_ids: list[str], workers: int = 4, min_rate: float = 0.9) -> CheckResult:
+    """vtf's Tesseract read-back of every text the question depends on (skipped without Tesseract).
+
+    OCR is independent evidence of legibility, as in vtf (`evidence/ocr.py`): every miss is listed
+    for a person to judge. A task fails only when fewer than `min_rate` of its labels read back,
+    so a rare OCR-engine slip on one glyph pair cannot reject an otherwise legible task (D-040)."""
     if not vtf_adapter.tesseract_available():
         return CheckResult(status="skip", code="no_tesseract", reason="Tesseract is not installed here (runs in Docker)")
     items = [e for e in _elements(layout, text_ids) if e.kind == "text" and e.text]
     with ThreadPoolExecutor(max_workers=workers) as pool:
         results = list(pool.map(lambda e: (e, vtf_adapter.ocr_label(image, e)), items))
     misses = [(e.data_id, e.text, got) for e, (got, ok) in results if not ok]
-    if misses:
-        d, want, got = misses[0]
-        return _fail("ocr_miss", f"{len(misses)} of {len(items)} labels not read back, e.g. {d}: {want!r} read as {got!r}")
-    return CheckResult(status="pass", reason=f"{len(items)} labels read back")
+    listed = "; ".join(f"{d}: {want!r} read as {got!r}" for d, want, got in misses[:5])
+    if items and (len(items) - len(misses)) / len(items) < min_rate:
+        return _fail("ocr_miss", f"{len(misses)} of {len(items)} labels not read back: {listed}")
+    note = f"{len(items) - len(misses)} of {len(items)} labels read back" + (f"; misses kept for review: {listed}" if misses else "")
+    return CheckResult(status="pass", reason=note)

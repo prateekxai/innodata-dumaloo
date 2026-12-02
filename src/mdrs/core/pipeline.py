@@ -36,6 +36,9 @@ from .runio import task_fingerprint, write_json, write_jsonl, write_pretty
 from .schema import CheckResult, Dials, LayoutRecord, SceneSpec, Task, TrapFlags
 
 Progress = Callable[[str], None]
+# Dedup hashes the content that varies between scenes (topology and rack panels): every console
+# shares the same panel skeleton, so a whole-image dhash flags different scenes as copies (D-037).
+DEDUP_REGION = (0, 356, 1560, 976)
 
 
 @dataclass(frozen=True)
@@ -89,7 +92,7 @@ def render_variant(
         layout=layout,
         image=result.image,
         meta=model.meta,
-        dhash=vtf_adapter.dhash(result.image),
+        dhash=vtf_adapter.dhash(result.image.crop(DEDUP_REGION)),
     )
 
 

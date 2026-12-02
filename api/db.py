@@ -9,7 +9,7 @@ import os
 import sqlite3
 import threading
 from pathlib import Path
-from typing import Any, Protocol
+from typing import Any, LiteralString, Protocol
 
 from mdrs.core.runio import read_jsonl
 
@@ -91,7 +91,7 @@ class PgStore:
 
         self.pool = ConnectionPool(url, min_size=0, max_size=4, open=True)
 
-    def _all(self, sql: str, args: tuple[Any, ...] = ()) -> list[dict[str, Any]]:
+    def _all(self, sql: LiteralString, args: tuple[Any, ...] = ()) -> list[dict[str, Any]]:
         from psycopg.rows import dict_row
 
         with self.pool.connection() as conn, conn.cursor(row_factory=dict_row) as cur:

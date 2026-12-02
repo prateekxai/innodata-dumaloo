@@ -23,7 +23,7 @@ def test_audit_sampling_is_stratified_and_import_scores(tmp_path: Path):
     tasks = [_task(i, c) for i in range(6) for c in ("A0B0C0", "A1B1C1")]
     chosen = pick(tasks, 4, 1, {"t5-A1B1C1"})
     cells = [t.cell for t, src in chosen if src == "random"]
-    assert sorted(set(cells)) == ["A0B0C0", "A1B1C1"]
+    assert sorted({c for c in cells if c}) == ["A0B0C0", "A1B1C1"]
     write_jsonl(tmp_path / "tasks.jsonl", tasks)
     answers = {"reviewer": "QA", "items": [
         {"id": "t0-A0B0C0", "source": "random", "offline": "R01-S01", "at_risk": "R01-S03, R02-S05", "verdict": "valid"},
