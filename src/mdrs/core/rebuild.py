@@ -60,7 +60,10 @@ def rebuild_run(run_dir: Path, work: Path | None = None) -> dict[str, Any]:
     return {
         "run": str(run_dir),
         "tasks_compared": len(original),
-        "identical": not diffs and same_tasks,
+        # Identical means every artifact fingerprint matches (scene, PNG bytes, pixels, layout,
+        # question, answer). tasks.jsonl also stores validation statuses, which depend on the
+        # environment (OCR is skipped without Tesseract), so it is reported, not required.
+        "identical": not diffs and len(original) > 0,
         "tasks_jsonl_identical": same_tasks,
         "differences": diffs[:50],
     }

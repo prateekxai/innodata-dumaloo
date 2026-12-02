@@ -12,7 +12,7 @@ from mdrs.core.config import Configs
 from mdrs.render.browser import Renderer, chromium_available
 
 # Real provider keys are removed for the whole test session, so nothing can reach an API.
-for _var in ("ANTHROPIC_API_KEY", "OPENAI_API_KEY", "GEMINI_API_KEY", "OPENAI_COMPATIBLE_API_KEY"):
+for _var in ("ANTHROPIC_API_KEY", "OPENAI_API_KEY", "GEMINI_API_KEY", "OPENAI_COMPATIBLE_API_KEY", "OPENROUTER_API_KEY"):
     os.environ.pop(_var, None)
 
 

@@ -135,6 +135,8 @@ lowest configuration where the best model is at least 80% on the base cell and s
 _Pilot not run yet: `make pilot` (needs keys). The calibration rule is pre-registered in docs/memory.md._
 <!-- /AUTOGEN:pilot -->
 
+Generator changes made because of the pilot: only the dial configuration the rule selects (written
+to `configs/final_run.yaml` and the decisions log); the generator code is frozen before the pilot.
 Pipeline demonstration with the simulated models (SIMULATED, not a pilot result): see
 `results/simulated/pilot_report.json`.
 
@@ -177,12 +179,12 @@ docker build -t mdrs-factory .
 
 # 1. Rebuild the reported tasks from their seeds and compare every hash, then evaluate a model on them
 docker run --rm -v "$PWD/tasks:/app/tasks" mdrs-factory rebuild --tasks tasks/final
-docker run --rm --env-file .env -e ANTHROPIC_API_KEY -v "$PWD/tasks:/app/tasks" -v "$PWD/results:/app/results" \
+docker run --rm --env-file .env -e ANTHROPIC_API_KEY -e OPENROUTER_API_KEY -v "$PWD/tasks:/app/tasks" -v "$PWD/results:/app/results" \
   mdrs-factory eval --tasks tasks/final --models claude-opus-5-5 --out results/rerun --yes
 
 # 2. Build, check and evaluate one fresh task: choose the seed with --seed and the model with --model
 #    (model ids from configs/models.yaml; --model mock needs no key)
-docker run --rm --env-file .env -e ANTHROPIC_API_KEY -v "$PWD/out:/app/out" mdrs-factory fresh --seed 4242 --model claude-opus-5-5 --yes --out out/fresh
+docker run --rm --env-file .env -e ANTHROPIC_API_KEY -e OPENROUTER_API_KEY -v "$PWD/out:/app/out" mdrs-factory fresh --seed 4242 --model claude-opus-5-5 --yes --out out/fresh
 
 # Everything offline, no keys: the committed samples and a simulated pipeline
 docker run --rm -v "$PWD/samples:/app/samples" mdrs-factory rebuild --tasks samples/ci

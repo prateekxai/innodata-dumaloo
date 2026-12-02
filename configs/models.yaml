@@ -76,6 +76,19 @@ models:
     effort: high
     verified: false
 
+  - id: openrouter-model
+    lab: openrouter
+    provider: openrouter               # OPENROUTER_API_KEY (organizer-provided keys in some editions)
+    model: anthropic/claude-haiku-5.5  # TO VERIFY: any OpenRouter model id
+    enabled: false
+    multi_image: true                  # TO VERIFY
+    max_long_edge: 1568                # TO VERIFY
+    price_in: 0.10                     # TO VERIFY
+    price_out: 0.50                    # TO VERIFY
+    temperature: 0
+    effort: null
+    verified: false
+
 # Offline models: never call any API. Used by tests, CI and the simulated end-to-end run.
 offline_models:
   - {id: mock, provider: mock, model: mock, lab: offline}

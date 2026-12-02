@@ -4,7 +4,7 @@
   `temperature` (rejected by the current Claude models; models.yaml sets it to null). Server-side
   refusal fallbacks are on; a reply served by a fallback model is recorded and excluded from the
   requested model's accuracy (see runner). Pattern adapted from vtf `vtf/clients.py::ClaudeClient`.
-- OpenAI and any OpenAI-compatible endpoint: official openai SDK, Chat Completions; adapted from
+- OpenAI, OpenRouter and any OpenAI-compatible endpoint: official openai SDK, Chat Completions; adapted from
   vtf `vtf/clients.py::ChatCompletionsClient`.
 - Gemini: official google-genai SDK; structure (env key, error handling) adapted from our MDRS
   `backend/gemini_client.py`. A model under test, never a judge.
@@ -31,6 +31,7 @@ KEY_VARS = {
     "openai": ("OPENAI_API_KEY",),
     "gemini": ("GEMINI_API_KEY",),
     "openai_compatible": ("OPENAI_COMPATIBLE_BASE_URL", "OPENAI_COMPATIBLE_API_KEY"),
+    "openrouter": ("OPENROUTER_API_KEY",),
     "mock": (),
     "sim": (),
 }
@@ -165,6 +166,9 @@ class OpenAIClient:
         if provider == "openai_compatible":
             base_url = os.environ.get("OPENAI_COMPATIBLE_BASE_URL")
             key = os.environ.get("OPENAI_COMPATIBLE_API_KEY") or "missing"
+        elif provider == "openrouter":
+            base_url = "https://openrouter.ai/api/v1"
+            key = os.environ.get("OPENROUTER_API_KEY") or "missing"
         else:
             base_url, key = None, os.environ.get("OPENAI_API_KEY") or "missing"
         self._client = openai.OpenAI(api_key=key, base_url=base_url, max_retries=0, timeout=900)
@@ -287,7 +291,7 @@ def make_client(entry: dict[str, Any], sim_cfg: dict[str, Any] | None = None) ->
     provider = entry["provider"]
     if provider == "anthropic":
         return AnthropicClient(entry["id"], entry["model"], fallback=bool(entry.get("refusal_fallback", True)))
-    if provider in ("openai", "openai_compatible"):
+    if provider in ("openai", "openai_compatible", "openrouter"):
         return OpenAIClient(entry["id"], entry["model"], provider)
     if provider == "gemini":
         return GeminiClient(entry["id"], entry["model"])

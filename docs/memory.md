@@ -99,6 +99,9 @@ Format: ID, timestamp (IST), decision, options considered, reason, owner. Entrie
 
 | ID | Time | Decision | Options considered | Reason | Owner |
 |---|---|---|---|---|---|
+| D-036 | 2 Dec 07:10 | Root folders `validate/` and `eval/` hold thin entry points into `src/mdrs` | Move code there | The organizers' format checker (NYC edition) expects them at the root; the code stays in one package | agent |
+| D-035 | 2 Dec 07:15 | `mdrs rebuild` reports identical when every artifact fingerprint matches (scene, PNG bytes, pixels, layout, question, answer); byte equality of tasks.jsonl is reported separately | Require identical tasks.jsonl | tasks.jsonl also stores validation statuses that depend on the environment (OCR is skipped without Tesseract) | agent |
+| D-034 | 2 Dec 07:10 | OpenRouter added as a provider (`provider: openrouter`, OPENROUTER_API_KEY); the Docker commands pass `-e OPENROUTER_API_KEY` | Only direct providers | The NYC organizers supplied model access through OpenRouter; the India edition may do the same | agent |
 | D-033 | 2 Dec 05:00 | Text-only oracle omits outlet numbers | Include them | design.md 10: exactly the information visible in the image; outlets carry no printed numbers | agent |
 | D-032 | 2 Dec 04:55 | Supporting templates use the console's 1560 x 1100 canvas and renderer; S1 endpoint values sit on 5% gridlines; S3 names the failed device | Separate canvas sizes | One pinned renderer configuration; S1 tolerance (0.05) is then smaller than half a grid step | agent |
 | D-031 | 2 Dec 03:40 | LED well darkened to #15181C | Keep #2B2F36 | FAILED red on #2B2F36 is 2.95:1, under the 3:1 LED floor; every state is >= 3.8:1 now | agent |
