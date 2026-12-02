@@ -81,6 +81,8 @@ def generate(
     determinism_share: Annotated[float, typer.Option(help="Share of variants re-rendered to prove determinism.")] = 0.125,
     ocr: Annotated[bool, typer.Option(help="Tesseract read-back (skipped automatically without Tesseract).")] = True,
     family: Annotated[str, typer.Option(help="Image family (only datahall).")] = "datahall",
+    photo: Annotated[bool, typer.Option(help="Finale flag: also write photographed twins (photos.jsonl).")] = False,
+    presentation: Annotated[str, typer.Option(help="Finale dial: 'composite' (default) or also 'separate' panel images.")] = "composite",
 ) -> None:
     """Generate and validate tasks; write tasks.jsonl, rejected.jsonl and the reports."""
     from .core.config import Configs
@@ -110,6 +112,14 @@ def generate(
         from .families.datahall.supporting import generate_supporting
 
         summary["supporting"] = generate_supporting(out, seed_list, supporting, cfgs, progress=typer.echo)
+    if photo:
+        from .families.datahall.finale import photo_twins
+
+        summary["photo"] = photo_twins(out)
+    if presentation == "separate":
+        from .families.datahall.finale import separate_images
+
+        summary["separate"] = separate_images(out)
     _echo(summary)
 
 
