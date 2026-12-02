@@ -27,20 +27,21 @@ ENV UV_LINK_MODE=copy \
     PATH="/app/.venv/bin:$PATH" \
     PLAYWRIGHT_BROWSERS_PATH=/ms-playwright \
     MDRS_DOCKER_IMAGE=mdrs-factory \
-    PYTHONDONTWRITEBYTECODE=1
+    PYTHONDONTWRITEBYTECODE=1 \
+    UV_NO_CACHE=1
 
 WORKDIR /app
 
 # Locked dependencies first, so a code change does not reinstall them.
 COPY pyproject.toml uv.lock .python-version README.md ./
-RUN uv sync --locked --no-install-project
+RUN uv sync --locked --no-install-project --no-group api
 
 COPY src ./src
 COPY configs ./configs
 COPY tests ./tests
 COPY scripts ./scripts
 COPY samples ./samples
-RUN uv sync --locked \
+RUN uv sync --locked --no-group api \
     && python -c "import mdrs, vtf, playwright; print('mdrs', mdrs.__version__)" \
     && tesseract --version | head -1
 

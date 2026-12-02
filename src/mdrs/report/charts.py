@@ -26,7 +26,7 @@ def series_var(i: int) -> str:
 
 
 def _svg(w: int, h: int, label: str, body: str) -> str:
-    return f'<svg class="chart" viewBox="0 0 {w} {h}" width="100%" role="img" aria-label="{e(label)}">{body}</svg>'
+    return f'<svg class="chart" viewBox="0 0 {w} {h}" role="img" aria-label="{e(label)}">{body}</svg>'
 
 
 def table(headers: list[str], rows: list[list[Any]]) -> str:
@@ -60,8 +60,9 @@ def heatmap(model: str, cells: dict[str, dict[str, Any]]) -> str:
             x, y = x0 + j * cw, y0 + i * ch
             tip = f"{cell}: {pct(acc)} ({r.get('correct', 0)}/{r.get('n', 0)}), 95% Wilson {pct(r.get('lo'))}–{pct(r.get('hi'))}"
             parts.append(f'<rect x="{x + 1}" y="{y + 1}" width="{cw - 2}" height="{ch - 2}" rx="4" fill="{step}"><title>{e(tip)}</title></rect>')
-            parts.append(f'<text x="{x + cw / 2}" y="{y + 30}" text-anchor="middle" class="val" fill="{ink}">{pct(acc)}</text>')
-            parts.append(f'<text x="{x + cw / 2}" y="{y + 48}" text-anchor="middle" class="small" fill="{ink}">{pct(r.get("lo"))}–{pct(r.get("hi"))}</text>')
+            # inline style: the cell's own ink must win over the stylesheet's text colors
+            parts.append(f'<text x="{x + cw / 2}" y="{y + 30}" text-anchor="middle" class="val" style="fill:{ink}">{pct(acc)}</text>')
+            parts.append(f'<text x="{x + cw / 2}" y="{y + 48}" text-anchor="middle" class="small" style="fill:{ink}">{pct(r.get("lo"))}–{pct(r.get("hi"))}</text>')
     rows = [[c, pct(cells[c]["acc"]), f"{cells[c]['correct']}/{cells[c]['n']}", f"{pct(cells[c]['lo'])}–{pct(cells[c]['hi'])}"] for c in sum(CELL_GRID, []) if c in cells]
     return _svg(w, h, f"{model}: hero accuracy per trap cell", "".join(parts)) + table(["Cell", "Accuracy", "Correct", "95% Wilson"], rows)
 
@@ -70,7 +71,7 @@ def effect_bars(models: list[str], effects: dict[str, dict[str, Any]]) -> str:
     """Main effect of each trap (accuracy with the trap on minus off), per model, with bootstrap CIs."""
     traps = ["A", "B", "C"]
     names = {"A": "A: color-only state cue", "B": "B: no alarm log", "C": "C: crossing topology + rear view"}
-    w, row_h, x0, x1 = 640, 22, 220, 620
+    w, row_h, x0, x1 = 640, 22, 220, 590
     h = 30 + len(traps) * (len(models) * row_h + 14)
     lo = min([-0.6] + [effects[m][t]["lo"] or 0 for m in models for t in traps if effects.get(m)])
     hi = max([0.1] + [effects[m][t]["hi"] or 0 for m in models for t in traps if effects.get(m)])
@@ -92,7 +93,8 @@ def effect_bars(models: list[str], effects: dict[str, dict[str, Any]]) -> str:
             tip = f"{m}, trap {t}: {100 * v:+.1f} points (95% CI {100 * a:+.1f} to {100 * b:+.1f})"
             parts.append(f'<rect x="{left}" y="{y + 4}" width="{max(1.0, right - left)}" height="{row_h - 8}" rx="3" fill="{series_var(i)}"><title>{e(tip)}</title></rect>')
             parts.append(f'<line x1="{sx(a)}" x2="{sx(b)}" y1="{y + row_h / 2}" y2="{y + row_h / 2}" class="whisker"/>')
-            parts.append(f'<text x="{min(x1, sx(min(v, 0)) - 4)}" y="{y + row_h / 2 + 4}" class="small" text-anchor="end">{100 * v:+.1f}</text>')
+            label_x = sx(0) + 6 if v <= 0 else sx(0) - 6  # on the clear side of the zero line
+            parts.append(f'<text x="{label_x}" y="{y + row_h / 2 + 4}" class="small" text-anchor="{"start" if v <= 0 else "end"}">{100 * v:+.1f}</text>')
             rows.append([m, t, f"{100 * v:+.1f}", f"{100 * a:+.1f} to {100 * b:+.1f}"])
             y += row_h
         y += 14

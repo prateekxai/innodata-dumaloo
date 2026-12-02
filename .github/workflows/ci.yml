@@ -63,10 +63,15 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+      - name: Free runner disk space (the image needs about 4 GB)
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          docker system prune -af >/dev/null
+          df -h / | tail -1
       - uses: docker/setup-buildx-action@v3
       - name: Build the factory image (pinned base by digest)
         uses: docker/build-push-action@v6
-        with: {context: ., tags: mdrs-factory, load: true, cache-from: type=gha, cache-to: "type=gha,mode=max"}
+        with: {context: ., tags: mdrs-factory, load: true, cache-from: type=gha, cache-to: "type=gha,mode=min"}
       - name: Regenerate samples inside Docker and compare every fingerprint
         run: |
           for run in samples/*/; do
@@ -83,6 +88,11 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+      - name: Free runner disk space (the image needs about 4 GB)
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          docker system prune -af >/dev/null
+          df -h / | tail -1
       - uses: docker/setup-buildx-action@v3
       - uses: docker/build-push-action@v6
         with: {context: ., tags: mdrs-factory, load: true, cache-from: type=gha}

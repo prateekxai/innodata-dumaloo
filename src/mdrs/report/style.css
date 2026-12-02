@@ -29,7 +29,7 @@ h3 { font-size: 16px; margin: 20px 0 6px; }
 .muted, .source { color: var(--text-secondary); font-size: 13px; }
 .banner { background: var(--warn-bg); color: var(--warn-ink); border: 2px solid var(--warn-ink); border-radius: 8px; padding: 10px 14px; font-weight: 700; letter-spacing: .02em; margin: 12px 0; }
 .watermark { position: fixed; inset: 0; pointer-events: none; display: flex; align-items: center; justify-content: center; font-size: 64px; font-weight: 800; color: var(--warn-ink); opacity: .07; transform: rotate(-24deg); white-space: nowrap; z-index: 0; }
-.chart { display: block; max-width: 100%; height: auto; margin: 6px 0; }
+.chart { display: block; width: 100%; max-width: 680px; height: auto; margin: 6px 0; }
 .chart text { fill: var(--text-primary); font-size: 12px; }
 .chart text.small { font-size: 11px; fill: var(--text-secondary); }
 .chart text.val { font-size: 18px; font-weight: 700; }

@@ -1,0 +1,52 @@
+{
+  "date_utc": "2026-12-02",
+  "docker_image": "not in docker",
+  "estimated_cost_usd": {},
+  "git_sha": "30cac9ffafa0b43b8d87d4f41a777e357e6f0a2c",
+  "jobs_per_model": 700,
+  "models": [
+    {
+      "effort": null,
+      "id": "sim-strong",
+      "lab": "simulated",
+      "max_long_edge": null,
+      "model": "sim-strong",
+      "provider": "sim",
+      "temperature": null
+    },
+    {
+      "effort": null,
+      "id": "sim-weak",
+      "lab": "simulated",
+      "max_long_edge": null,
+      "model": "sim-weak",
+      "provider": "sim",
+      "temperature": null
+    }
+  ],
+  "prompts_hash": "sha256:b966a92c1f1833240024d8e01b03fd59b769cd1f2e2a31178280d4e9a8a3c79c",
+  "settings": {
+    "concurrency": 4,
+    "max_tokens": 64000,
+    "retries": {
+      "attempts": 5,
+      "base_delay_s": 2.0,
+      "max_delay_s": 60.0,
+      "retry_on": [
+        429,
+        500,
+        502,
+        503,
+        504,
+        529,
+        "timeout",
+        "connection"
+      ]
+    }
+  },
+  "simulated": true,
+  "spent_usd": 0.0,
+  "stopped_by_cost_cap": false,
+  "system_prompt": "You are an operations assistant reviewing a data center console image. Answer only from what is shown. Reply with JSON only, matching the requested format exactly.",
+  "tasks_dir": "out/sim-final"
+}
