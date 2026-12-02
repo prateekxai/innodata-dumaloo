@@ -51,6 +51,9 @@ sim:               ## the whole pipeline with simulated models (no keys, no cost
 	$(UV) run mdrs final-run --simulate --tasks-out out/sim-final --results-out out/sim-final/results
 	$(UV) run mdrs analyze --results out/sim-final/results --tasks out/sim-final
 	$(UV) run mdrs report --results out/sim-final/results --tasks out/sim-final
+	mkdir -p results/simulated
+	cp out/pilot-sim/pilot_report.json out/sim-final/summary.json out/sim-final/validation_report.json \
+	   out/sim-final/results/analysis.json out/sim-final/results/eval_summary.json out/sim-final/results/run_config.json results/simulated/
 
 web:               ## static showcase from the simulated run (or results/final when it exists)
 	$(UV) run mdrs export --format web --tasks out/sim-final --results out/sim-final/results --out web/public/data

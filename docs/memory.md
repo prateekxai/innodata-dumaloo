@@ -336,6 +336,12 @@ docker run --rm -v "$PWD/out:/app/out" mdrs-factory generate --seeds 0-1 --out o
 
 ## 12. Session log
 
+### 2026-12-02 12:30 IST, autonomous agent
+- Phase / task IDs: Stage 4-7 follow-ups; simulated end-to-end run; CI.
+- Changes: the first simulated final run exposed three faults, all fixed before any real run: whole-image dedup rejected 24 valid tasks (D-037), Tesseract misread JetBrains Mono IDs (D-038, D-039, D-040), and tasks rejected only by a set-level check were dropped from both task files (regression test). CI samples generated inside the pinned image: 32/32 tasks pass every check; `mdrs rebuild` identical in Docker and on the host. pyright clean.
+- Tests run and results: unit + property + service 51 passed; mutation 16 passed; e2e passed; on GitHub: lint-type, unit-property, mutation, vtf-tests passed.
+- Next steps: the human follows HUMAN_TODO.md.
+
 ### 2026-12-02 06:30 IST, autonomous agent
 - Phase / task IDs: Phases 0-4 offline tasks; Stage 1-6 of AGENT_PROMPT.
 - Changes: vendored vtf; schema, hashing, seeds; renderer and determinism spike; sampler, timeline, solvers S1-S3; templates and traps with the crossing planner; validators and mutation suite; pipeline; evaluation harness with mock and sim models; analysis and report; supporting templates S1-S4; contrast twins; runbook (doctor, pilot, final-run); audit; exports; Docker image.
