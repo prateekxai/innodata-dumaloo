@@ -19,12 +19,14 @@ committed samples.
   minutes ([tests.log](tests.log)).
 - **Mutation tests:** all 13 pass, so every planted fault is caught
   ([mutation-tests.log](mutation-tests.log)).
-- **Reproducibility:** `charts-seed42` regenerated from its seed with every pipeline step (300
-  tasks, contrast pairs, photo twins, OCR on clean images and photos, report) comes out identical to
-  the committed sample: same tasks, pairs and photos ([samples-match.log](samples-match.log)).
-- The other four samples are being regenerated the same way. Their results, together with
-  [metrics.md](metrics.md) and [failure-cases.md](failure-cases.md), are added here when that run
-  finishes.
+- **Reproducibility:** all five committed samples, regenerated from their seeds with every pipeline
+  step, come out identical to the committed ones: the same 1,200 tasks, 1,043 contrast pairs and
+  1,050 photo twins ([samples-match.log](samples-match.log)).
+- **Pipeline:** every step exited 0 ([timings.tsv](timings.tsv), [pipeline.log](pipeline.log)).
+- **Gates:** 389 of 1,589 candidates were rejected, each with the failing gate's reason
+  ([failure-cases.md](failure-cases.md)).
+- **OCR read-back:** 94.5–99.8% of the labels a question depends on are read back from the clean
+  images, and 88.4–95.3% from the photos ([metrics.md](metrics.md)).
 
 ## Files
 
