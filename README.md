@@ -12,10 +12,9 @@ phone photo.
 
 Kernle AI was built by team Dum Aloo for Track 2 (Visual Task Factory) of the Innodata AI Hackathon.
 
-**Demo video:** [prateekxai.github.io/innodata-dumaloo](https://prateekxai.github.io/innodata-dumaloo/), or the file itself: [docs/demo.mp4](docs/demo.mp4)
-(about four minutes, including a run of the whole pipeline)
+**[View demo video](https://youtu.be/0KJC4EbSeeo)** (about four minutes, including a run of the whole pipeline)
 
-[![Kernle AI demo video: click to play](docs/poster.jpg)](https://prateekxai.github.io/innodata-dumaloo/)
+[![Kernle AI demo video: click to play](docs/poster.jpg)](https://youtu.be/0KJC4EbSeeo)
 
 **Live demo:** [13-54-124-83.sslip.io](https://13-54-124-83.sslip.io), the web app on AWS. Sign up with
 any username and password (no email needed); each account's runs are private to it.
@@ -30,7 +29,7 @@ any username and password (no email needed); each account's runs are private to 
 | Sample outputs | [samples/](samples): five committed runs (tasks, rejected candidates with reasons, contrast pairs, photo twins, OCR read-back, every model reply) with a `report.html` each; the [findings](#main-findings) and each model's [strengths and weaknesses](#strengths-and-weaknesses-model-by-model) below |
 | Validation evidence | [docs/evidence/](docs/evidence/README.md): the test suite and mutation tests run inside the Docker image, every committed sample regenerated identically, step timings, metrics, failure cases and the manual fixes; `./scripts/collect_evidence.sh` repeats it all |
 | Technical explanation | [docs/technical.md](docs/technical.md): design decisions, core assumptions, reused components, model choices, task variation strategy, and the declared tools and models |
-| Walkthrough demo | The [demo video](https://prateekxai.github.io/innodata-dumaloo/) (the pipeline end to end) and the [live web app](https://13-54-124-83.sslip.io) |
+| Walkthrough demo | The [demo video](https://youtu.be/0KJC4EbSeeo) (the pipeline end to end) and the [live web app](https://13-54-124-83.sslip.io) |
 
 ## Main findings
 
@@ -109,7 +108,7 @@ Where to find the evidence for each of the five judging criteria:
 | Validity and validation evidence (25%) | A full run inside the Docker image, with test logs, mutation tests, step timings, metrics and failure cases, is in [docs/evidence](docs/evidence/README.md). Answers are calculated from the scene data and never set by a model ([how answers are computed](#how-answers-are-computed)). Twelve [checks](#validation) that don't use a model: pixel probes that the drawing matches the data, grounding and resolution checks, OCR read-back on clean images and on photos, independent solvers in the tests, contrast pairs, a blind human audit, and mutation tests that break things on purpose to show the checks catch them. The checks caught five real faults during development, listed with their fixes |
 | Meaningful variation (20%) | Four families that test different skills: reading charts, reading instrument scales, following connections and counting ([what the factory makes](#what-the-factory-makes)). Each family's difficulty dial changes the image itself (ticks per label, a second scale, Roman or no numerals, 8 to 32 cables, about 30 to 800 points), and photo mode changes how the image is captured while the answer stays the same. Accuracy changes with both, as the [per-level results](#detailed-results) show |
 | Originality and engineering judgment (15%) | Photo mode keeps the exact answer by mapping the layout through the camera's perspective, so the legibility checks run again on the photo. Pixel probes check each drawing against its data. Contrast pairs flip the answer with one small edit. Answer balancing, a blind baseline and near-copy removal guard against shortcuts. Answers are typed (numbers with tolerances, names, sets, clock times) and scored by one function shared with the human audit |
-| Practical impact and communication (15%) | Each family has a stated cost of error, such as a dose misread by one tick or the wrong cable unplugged. The [results](#main-findings) show the specific conditions where models from three labs start to fail: photographed syringes, dense counts and look-alike cables. A four-minute [demo video](https://prateekxai.github.io/innodata-dumaloo/) walks through the pipeline, and every number comes from the committed runs and their HTML reports |
+| Practical impact and communication (15%) | Each family has a stated cost of error, such as a dose misread by one tick or the wrong cable unplugged. The [results](#main-findings) show the specific conditions where models from three labs start to fail: photographed syringes, dense counts and look-alike cables. A four-minute [demo video](https://youtu.be/0KJC4EbSeeo) walks through the pipeline, and every number comes from the committed runs and their HTML reports |
 
 ## What the factory makes
 
