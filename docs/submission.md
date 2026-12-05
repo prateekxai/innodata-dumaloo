@@ -10,8 +10,8 @@ on 6 Dec 2026 at 11:55 PM IST.
 | Challenge | Visual Task Factory |
 | Prototype brief (max 1024 characters) | Below |
 | Technology stack (max 1024 characters) | Below |
-| GitHub public repository link | The repository URL. **Push the team's latest changes (web app, `deploy/`, `scripts/`, `docs/technical.md`, `docs/evidence/`) and make the repository public before submitting.** |
-| Demo video link | https://masoomprakhar.github.io/new-innodata/ (a GitHub Pages page that plays docs/demo.mp4 in the browser; GitHub's own file view can't play a file this size) |
+| GitHub public repository link | https://github.com/prateekxai/innodata-dumaloo |
+| Demo video link | https://prateekxai.github.io/innodata-dumaloo/ (a GitHub Pages page that plays docs/demo.mp4 in the browser; GitHub's own file view can't play a file this size) |
 | Solution deck | The deck, filled from [deck.md](deck.md), exported as a PDF under 5 MB |
 
 ### Prototype brief (1003 characters)

@@ -195,7 +195,7 @@ def script() -> list[tuple[sc.Scene, str]]:
          "{build}For teams that build models, that's an endless supply of hard, verified data. {deploy}For teams that "
          "deploy them, it's a map of where their model breaks, before their users find out."),
         (sc.Title("Visual Task Factory", "Turn the dial. Find the edge.", "CLEAN PICTURES ARE SOLVED. THE REAL WORLD IS NEXT.",
-                  ["github.com/masoomprakhar/new-innodata", "Team Dum Aloo  ·  Innodata AI Hackathon  ·  Track 2"],
+                  ["github.com/prateekxai/innodata-dumaloo", "Team Dum Aloo  ·  Innodata AI Hackathon  ·  Track 2"],
                   backdrop=backdrop[::-1]),
          "{title}Clean pictures are solved. The real world is next. This is Visual Task Factory, from team Dum Aloo. "
          "[confident] Turn the dial. Find the edge."),
