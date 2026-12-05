@@ -212,6 +212,6 @@ def run_ocr(
         "by_kind": dict(sorted(by_kind.items())),
         "misses": [{k: r.get(k) for k in ("image", "element", "expected", "got", "crop")} for r in misses],
     }
-    (run_dir / f"{prefix}ocr_checks.jsonl").write_text("".join(json.dumps(r) + "\n" for r in results))
-    (run_dir / f"{prefix}ocr_summary.json").write_text(json.dumps(summary, indent=2))
+    (run_dir / f"{prefix}ocr_checks.jsonl").write_text("".join(json.dumps(r) + "\n" for r in results), encoding="utf-8", newline="\n")
+    (run_dir / f"{prefix}ocr_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8", newline="\n")
     return summary

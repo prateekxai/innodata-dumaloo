@@ -153,7 +153,7 @@ def make_photos(
     progress: Callable[[int], None] | None = None,
 ) -> dict[str, Any]:
     """Photograph a share of a run's images; write photos.jsonl and photos_summary.json."""
-    cfg = json.loads((run_dir / "config.json").read_text())
+    cfg = json.loads((run_dir / "config.json").read_text(encoding="utf-8"))
     v = cfg["validation"]
     gates = [
         GroundingGate(v["min_font_px"], v["min_mark_px"], v["overlap_tol_px"], v["clean_text"]),
@@ -164,7 +164,7 @@ def make_photos(
     images = sorted({t.image for t in tasks})
     chosen = {key for key in images if rng.random() < share}
     made, skipped = 0, Counter()
-    with (run_dir / "photos.jsonl").open("w") as out:
+    with (run_dir / "photos.jsonl").open("w", encoding="utf-8", newline="\n") as out:
         for key in images:
             group = [t for t in tasks if t.image == key]
             if key not in chosen:
@@ -206,5 +206,5 @@ def make_photos(
         "capture": {**CAPTURE_DEFAULTS, **(capture_cfg or {})},
         "settings_hash": json_hash({**CAPTURE_DEFAULTS, **(capture_cfg or {})}),
     }
-    (run_dir / "photos_summary.json").write_text(json.dumps(summary, indent=2))
+    (run_dir / "photos_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8", newline="\n")
     return summary

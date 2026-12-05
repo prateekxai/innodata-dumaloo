@@ -139,7 +139,7 @@ def _header(s: dict[str, Any]) -> str:
     tile_html = "".join(f"<div class='tile'><b>{_e(v)}</b><span class='muted'>{_e(k)}</span></div>" for k, v in tiles)
     versions = ", ".join(f"{k} {v}" for k, v in s["versions"].items())
     return (
-        f"<h1>Visual task factory: {_e(s['family'])}</h1>"
+        f"<h1>Kernle AI: {_e(s['family'])}</h1>"
         f"<div class='muted'>Seed {s['seed']} · {s['elapsed_seconds']}s · {_e(versions)}</div>"
         f"<div class='tiles'>{tile_html}</div>"
     )
@@ -248,7 +248,7 @@ def _models(out_dir: Path, by_id: dict[str, Task]) -> str:
     replies: dict[tuple[str, str], dict[str, Any]] = {}
     checks = out_dir / "model_checks.jsonl"
     if checks.is_file():
-        for line in checks.read_text().splitlines():
+        for line in checks.read_text(encoding="utf-8").splitlines():
             record = json.loads(line)
             replies[(record["model"], record["task"])] = record
     examples = []
@@ -370,7 +370,7 @@ def _photos(out_dir: Path, by_id: dict[str, Task], limit: int = 6) -> str:
         replies: dict[tuple[str, str], dict[str, Any]] = {}
         checks = out_dir / "model_checks.jsonl"
         if checks.is_file():
-            for line in checks.read_text().splitlines():
+            for line in checks.read_text(encoding="utf-8").splitlines():
                 record = json.loads(line)
                 replies[(record["model"], record["task"])] = record
         cards, shown = [], set()

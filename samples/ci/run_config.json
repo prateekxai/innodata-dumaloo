@@ -1,1 +1,0 @@
-{"cells":["A0B0C0","A1B0C0","A0B1C0","A0B0C1","A1B1C0","A1B0C1","A0B1C1","A1B1C1"],"determinism_share":1.0,"dials":{"crossings":12,"distractors":8,"hidden_faults":2,"led_px":10,"racks":8,"servers_per_rack":8},"generator_version":"datahall-0.1.0","level":"L2","level_label":"L2","mdrs_version":"0.1.0","probe_cells":["A0B0C0","A1B1C1"],"seeds":[0,1],"set":"ci"}

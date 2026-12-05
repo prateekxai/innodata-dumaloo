@@ -1,6 +1,0 @@
-{#- Emit precomputed SVG elements; all geometry comes from render_spec.py. -#}
-{% macro emit(elements) -%}
-{% for e in elements -%}
-<{{ e.tag }}{% for k, v in e.attrs.items() %} {{ k }}="{{ v }}"{% endfor %}{% if e.text is not none %}>{{ e.text }}</{{ e.tag }}>{% else %}/>{% endif %}
-{% endfor -%}
-{%- endmacro %}

@@ -8,12 +8,15 @@
   vtf models     evaluate Claude on a run, with and without the images
   vtf report     rebuild a run's report.html with any evidence gathered since
   vtf rebuild    re-derive one task from its seed and check it comes out identical
+  vtf serve      a local web app over all of the above
 """
 
 from __future__ import annotations
 
 import json
 import os
+import sys
+import threading
 from pathlib import Path
 from typing import Annotated, Optional
 
@@ -29,8 +32,43 @@ from .report import rebuild_report
 app = typer.Typer(
     add_completion=False,
     no_args_is_help=True,
-    help="Generate image question-answer tasks with computed answers and machine-checked validity.",
+    help="Kernle AI: generate image question-answer tasks with computed answers and machine-checked validity.",
 )
+
+
+class _PlainProgress:
+    """Progress as plain "label done/total" text, for the web app's live progress (VTF_PROGRESS=1).
+
+    Click hides its progress bar when output isn't a terminal, so without this a job shows nothing
+    until it ends. One update per percent, each ending in a carriage return, so the server keeps
+    only the latest one.
+    """
+
+    def __init__(self, length: int, label: str) -> None:
+        self.length, self.label, self.pos, self._shown = max(1, length), label, 0, -1
+        self._lock = threading.Lock()
+
+    def __enter__(self) -> _PlainProgress:
+        self.update(0)
+        return self
+
+    def __exit__(self, *exc: object) -> None:
+        return None
+
+    def update(self, steps: int) -> None:
+        with self._lock:
+            self.pos += steps
+            percent = min(100, 100 * self.pos // self.length)
+            if percent != self._shown:
+                self._shown = percent
+                sys.stdout.write(f"{self.label} {min(self.pos, self.length)}/{self.length}\r")
+                sys.stdout.flush()
+
+
+def _progressbar(length: int, label: str):  # noqa: ANN202
+    if os.environ.get("VTF_PROGRESS"):
+        return _PlainProgress(length, label)
+    return typer.progressbar(length=length, label=label)
 
 
 def _family(name: str) -> Family:
@@ -55,7 +93,7 @@ def generate(
     fam = _family(family)
     cfg = load_config(config, fam)
     out_dir = out or Path("out") / f"{family}-seed{seed}"
-    with typer.progressbar(length=n, label="Generating") as bar:
+    with _progressbar(n, "Generating") as bar:
         summary = run(fam, n, seed, out_dir, cfg, progress=lambda done: bar.update(done - bar.pos))
     typer.echo(
         f"Accepted {summary['accepted']} of {summary['candidates']} candidates "
@@ -73,7 +111,7 @@ def _load_dotenv(path: Path = Path(".env")) -> None:
     """Read KEY=value lines from .env into the environment, without overriding what is already set."""
     if not path.is_file():
         return
-    for raw in path.read_text().splitlines():
+    for raw in path.read_text(encoding="utf-8").splitlines():
         line = raw.strip()
         if not line or line.startswith("#") or "=" not in line:
             continue
@@ -129,7 +167,7 @@ def models(
         raise typer.Exit(2) from None
     total = count_jobs(run_dir, len(clients), sample, seed)
     try:
-        with typer.progressbar(length=total, label="Asking") as bar:
+        with _progressbar(total, "Asking") as bar:
             summary = run_model_checks(run_dir, clients, sample, seed, workers, progress=bar.update)
     except ClientConfigError as err:
         typer.secho(str(err), fg="red", err=True)
@@ -164,7 +202,7 @@ def pairs(
     from .core.runs import read_tasks
 
     total = sum(1 for _ in read_tasks(run_dir / "tasks.jsonl"))
-    with typer.progressbar(length=total, label="Pairing") as bar:
+    with _progressbar(total, "Pairing") as bar:
         summary = make_pairs(run_dir, share, seed, progress=bar.update)
     edit = f"; median edit {summary['median_edit']:.0%} of the scale" if summary["median_edit"] else ""
     typer.echo(f"Paired {summary['pairs']} of {summary['tasks']} tasks{edit}.")
@@ -185,7 +223,7 @@ def photos(
     from .core.runs import read_tasks
 
     total = sum(1 for _ in read_tasks(run_dir / "tasks.jsonl"))
-    with typer.progressbar(length=total, label="Photographing") as bar:
+    with _progressbar(total, "Photographing") as bar:
         summary = make_photos(run_dir, share, seed, progress=bar.update)
     typer.echo(f"Made {summary['photos']} photo twins of {summary['tasks']} tasks.")
     for reason, count in summary["skipped"].items():
@@ -215,7 +253,7 @@ def ocr(
         _, layout = task_view(image)
         ids = {i.element_id for t in tasks if t.image == image.image for ref in t.depends_on for i in layout.find(ref) if i.kind == "text"}
         total += len(ids)
-    with typer.progressbar(length=total, label="Reading") as bar:
+    with _progressbar(total, "Reading") as bar:
         summary = run_ocr(run_dir, workers, progress=bar.update, photos=photo)
     rate = summary["read_back"] / summary["labels"] if summary["labels"] else 0
     typer.echo(f"{summary['engine']} read back {summary['read_back']} of {summary['labels']} labels ({rate:.1%}).")
@@ -289,6 +327,37 @@ def report(run_dir: RunDir) -> None:
 
 
 @app.command()
+def serve(
+    port: Annotated[int, typer.Option(min=1, max=65535, help="Port to listen on.")] = 8765,
+    host: Annotated[str, typer.Option(help="Address to bind. Keep 127.0.0.1 unless you know you need more.")] = "127.0.0.1",
+    open_browser: Annotated[bool, typer.Option("--open/--no-open", help="Open the page in your browser.")] = False,
+    directory: Annotated[
+        Optional[Path], typer.Option("--dir", exists=True, file_okay=False, help="Project folder (with out/, samples/, configs/). Default: here.")
+    ] = None,
+    public: Annotated[
+        bool, typer.Option("--public", help="Serve on a real domain behind a proxy. Requires a password (VTF_PASSWORD).")
+    ] = False,
+    password: Annotated[
+        Optional[str], typer.Option(help="Require this password to sign in. Prefer the VTF_PASSWORD environment variable.")
+    ] = None,
+    no_auth: Annotated[
+        bool, typer.Option("--no-auth", help="With --public: no sign-in, anyone can view and run jobs. Also VTF_NO_AUTH=1.")
+    ] = False,
+    accounts: Annotated[
+        bool,
+        typer.Option("--accounts", help="Sign up / sign in with a username and password; each account has its own runs. Also VTF_ACCOUNTS=1."),
+    ] = False,
+) -> None:
+    """Run the web app: generate runs, run every pipeline step, browse tasks, reports and audits."""
+    from .web.server import serve as run_server
+
+    run_server(
+        host=host, port=port, base=directory, open_browser=open_browser, public=public, password=password,
+        no_auth=no_auth, accounts=accounts,
+    )
+
+
+@app.command()
 def rebuild(
     task_id: Annotated[str, typer.Argument(help="Task id, for example charts-000012-extremum.")],
     tasks: Annotated[
@@ -296,11 +365,11 @@ def rebuild(
     ] = Path("samples/charts-seed42/tasks.jsonl"),
 ) -> None:
     """Rebuild one task from its seed and check that its scene, pixels and answer come out identical."""
-    task = next((t for t in map(Task.model_validate_json, tasks.read_text().splitlines()) if t.id == task_id), None)
+    task = next((t for t in map(Task.model_validate_json, tasks.read_text(encoding="utf-8").splitlines()) if t.id == task_id), None)
     if task is None:
         typer.secho(f"No task {task_id} in {tasks}", fg="red", err=True)
         raise typer.Exit(1)
-    cfg = json.loads((tasks.parent / "config.json").read_text())
+    cfg = json.loads((tasks.parent / "config.json").read_text(encoding="utf-8"))
     checks = rebuild_task(task, cfg)
     for name, same in checks.items():
         typer.echo(f"{'same' if same else 'DIFFERENT':<9} {name}")

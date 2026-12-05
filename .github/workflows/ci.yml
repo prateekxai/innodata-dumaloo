@@ -6,119 +6,79 @@ on:
 
 defaults:
   run:
-    shell: bash
-
-env:
-  UV_VERSION: "0.13.7"
+    shell: bash  # with -eo pipefail, so a failing test fails the step even when piped to tee
 
 jobs:
-  lint-type:
+  test:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
-        with: {version: "${{ env.UV_VERSION }}"}
-      - run: uv sync --locked
-      - name: ruff
-        run: uv run ruff check .
-      - name: pyright
-        run: uv run pyright
 
-  unit-property:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
-        with: {version: "${{ env.UV_VERSION }}"}
-      - run: uv sync --locked
-      - name: Chromium for the browser tests
-        run: uv run playwright install --with-deps chromium --only-shell
-      - name: unit, property (S1 == S2 on 1,000 seeds; S3 on rendered seeds; effect recovery), API
-        env: {MDRS_S3_SEEDS: "15"}
-        run: uv run pytest tests/unit tests/property tests/service -v
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
 
-  mutation:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
-        with: {version: "${{ env.UV_VERSION }}"}
-      - run: uv sync --locked
-      - run: uv run playwright install --with-deps chromium --only-shell
-      - name: every rules.md 7.4 mutation is caught
-        run: uv run pytest tests/mutation -v
-
-  vtf-tests:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
-        with: {version: "${{ env.UV_VERSION }}"}
-      - run: sudo apt-get update -q && sudo apt-get install -y -q tesseract-ocr
-      - run: uv sync --locked
-      - name: reused vtf test suite stays green
-        run: uv run pytest tests/vtf -q
-
-  repro-docker:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-      - name: Free runner disk space (the image needs about 4 GB)
+      - name: Install uv and Tesseract
         run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
-          docker system prune -af >/dev/null
-          df -h / | tail -1
-      - uses: docker/setup-buildx-action@v3
-      - name: Build the factory image (pinned base by digest)
-        uses: docker/build-push-action@v6
-        with: {context: ., tags: mdrs-factory, load: true, cache-from: type=gha, cache-to: "type=gha,mode=min"}
-      - name: Regenerate samples inside Docker and compare every fingerprint
+          python -m pip install "uv==0.11.32"
+          sudo apt-get update -q && sudo apt-get install -y -q tesseract-ocr
+
+      - name: Install the locked dependencies
+        run: uv sync --locked
+
+      # Includes tests/test_reproducible.py: a fixed run must produce the recorded tasks.
+      - name: Tests
+        run: uv run pytest -v 2>&1 | tee pytest.log
+
+      # The committed samples must be what the code makes from their seeds: the same tasks, pairs and photos.
+      - name: Committed samples regenerate
         run: |
-          for run in samples/*/; do
-            [ -f "$run/fingerprints.json" ] || continue
-            docker run --rm -v "$PWD/samples:/app/samples" mdrs-factory rebuild --tasks "$run" | tee rebuild.json
-            grep -q '"identical": true' rebuild.json
+          uv run vtf generate --n 300 --seed 42 --out out/standard | tee generate-standard.log
+          uv run vtf pairs out/standard
+          uv run vtf photos out/standard
+          uv run vtf generate --config configs/charts-hard.yaml --n 150 --seed 7 --out out/hard | tee generate-hard.log
+          uv run vtf pairs out/hard
+          uv run vtf compare out/standard samples/charts-seed42 | tee samples-match.log
+          uv run vtf compare out/hard samples/charts-hard-seed7 | tee -a samples-match.log
+          for spec in instruments:300 connections:300 counting:150; do
+            family=${spec%%:*}; n=${spec##*:}
+            uv run vtf generate --family $family --n $n --seed 42 --out out/$family | tee generate-$family.log
+            uv run vtf pairs out/$family
+            uv run vtf photos out/$family
+            uv run vtf compare out/$family samples/$family-seed42 | tee -a samples-match.log
           done
-      - name: Determinism spike inside Docker (3 renders, identical hashes)
-        run: docker run --rm --entrypoint python mdrs-factory -m mdrs.render.spike --runs 3 --out /tmp/spike
-      - name: S3 agreement on more rendered seeds, inside the pinned image
-        run: docker run --rm -e MDRS_S3_SEEDS=30 --entrypoint pytest mdrs-factory tests/property/test_s3_and_invariance.py -q
 
-  e2e-smoke:
+      - name: Sample run with pairs and OCR read-back
+        run: |
+          uv run vtf generate --n 200 --seed 42 --out out/ci | tee generate.log
+          uv run vtf pairs out/ci | tee pairs.log
+          uv run vtf ocr out/ci | tee ocr.log
+
+      - name: Upload validation logs and the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: validation-logs
+          path: |
+            *.log
+            out/ci/summary.json
+            out/ci/pairs_summary.json
+            out/ci/ocr_summary.json
+            out/ci/report.html
+
+  # Judges run submissions in Docker: build the image and run the pipeline inside it.
+  docker:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - name: Free runner disk space (the image needs about 4 GB)
-        run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
-          docker system prune -af >/dev/null
-          df -h / | tail -1
-      - uses: docker/setup-buildx-action@v3
-      - uses: docker/build-push-action@v6
-        with: {context: ., tags: mdrs-factory, load: true, cache-from: type=gha}
-      - name: mdrs fresh --seed 4242 --model mock (build, validate, evaluate one scene)
+
+      - name: Build the image
+        run: docker build -t vtf .
+
+      - name: Generate, pair and photograph a run inside the container
         run: |
           mkdir -p out
-          docker run --rm -v "$PWD/out:/app/out" mdrs-factory fresh --seed 4242 --model mock --out out/fresh | tee fresh.json
-          grep -q '"rejected": 0' fresh.json
-      - name: Simulated pipeline on two scenes (generate, validate, eval, analyze, report)
-        run: |
-          docker run --rm -v "$PWD/out:/app/out" mdrs-factory generate --seeds 0-1 --contrast base,allon --supporting 1 --out out/ci
-          docker run --rm -v "$PWD/out:/app/out" mdrs-factory validate --tasks out/ci
-          docker run --rm -v "$PWD/out:/app/out" mdrs-factory eval --tasks out/ci --models mock,sim-strong,sim-weak
-          docker run --rm -v "$PWD/out:/app/out" mdrs-factory analyze --results out/ci/results --tasks out/ci --resamples 500
-          docker run --rm -v "$PWD/out:/app/out" mdrs-factory report --results out/ci/results --tasks out/ci
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: {name: e2e-outputs, path: "out/ci/*.json\nout/ci/results/report.html\nfresh.json"}
-
-  web-build:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: {node-version: "22", cache: npm, cache-dependency-path: web/package-lock.json}
-      - run: npm ci
-        working-directory: web
-      - run: npm run build
-        working-directory: web
+          docker run --rm -v "$PWD/out:/app/out" vtf generate --family instruments --n 60 --seed 42 --out out/docker
+          docker run --rm -v "$PWD/out:/app/out" vtf pairs out/docker
+          docker run --rm -v "$PWD/out:/app/out" vtf photos out/docker
+          test -s out/docker/tasks.jsonl && test -s out/docker/photos.jsonl

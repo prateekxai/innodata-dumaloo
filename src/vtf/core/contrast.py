@@ -44,7 +44,7 @@ def make_pairs(
     progress: Callable[[int], None] | None = None,
 ) -> dict[str, Any]:
     """Build contrast pairs for a share of a run's tasks; write pairs.jsonl and pairs_summary.json."""
-    cfg = json.loads((run_dir / "config.json").read_text())
+    cfg = json.loads((run_dir / "config.json").read_text(encoding="utf-8"))
     v = cfg["validation"]
     gates = [
         GroundingGate(v["min_font_px"], v["min_mark_px"], v["overlap_tol_px"], v["clean_text"]),
@@ -56,7 +56,7 @@ def make_pairs(
     made: Counter[str] = Counter()
     sizes: list[float] = []
 
-    with (run_dir / "pairs.jsonl").open("w") as out:
+    with (run_dir / "pairs.jsonl").open("w", encoding="utf-8", newline="\n") as out:
         for task in tasks:
             tried[task.template] += 1
             pair = _pair_for(task, run_dir, gates)
@@ -75,7 +75,7 @@ def make_pairs(
         "median_edit": round(statistics.median(sizes), 3) if sizes else None,
         "by_template": {t: {"tasks": tried[t], "pairs": made[t]} for t in sorted(tried)},
     }
-    (run_dir / "pairs_summary.json").write_text(json.dumps(summary, indent=2))
+    (run_dir / "pairs_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8", newline="\n")
     return summary
 
 

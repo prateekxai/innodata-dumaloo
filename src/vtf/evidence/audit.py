@@ -78,7 +78,7 @@ def build_audit(run_dir: Path, n: int = 100, seed: int = 0, targeted: int = 30, 
 def import_audit(run_dir: Path, results_path: Path) -> dict[str, Any]:
     """Check a downloaded results file against the run and write audit_results.json and audit_summary.json
     (photo_audit_*.json when the file came from audit-photos.html)."""
-    results = json.loads(Path(results_path).read_text())
+    results = json.loads(Path(results_path).read_text(encoding="utf-8"))
     photos = any(str(item.get("id", "")).endswith("-photo") for item in results.get("items", []))
     prefix = "photo_" if photos else ""
     by_id = {t.id: t for t in read_tasks(run_dir / ("photos.jsonl" if photos else "tasks.jsonl"))}
@@ -89,7 +89,7 @@ def import_audit(run_dir: Path, results_path: Path) -> dict[str, Any]:
             continue
         agrees = score_response(Answer.model_validate(task.answer.model_dump()), item.get("reviewer_answer", ""))
         rows.append({**item, "agrees": agrees, "reference": task.answer.model_dump(), "template": task.template})
-    (run_dir / f"{prefix}audit_results.json").write_text(json.dumps({"reviewer": results.get("reviewer"), "items": rows}, indent=2))
+    (run_dir / f"{prefix}audit_results.json").write_text(json.dumps({"reviewer": results.get("reviewer"), "items": rows}, indent=2), encoding="utf-8", newline="\n")
 
     def stats(group: list[dict[str, Any]]) -> dict[str, Any]:
         count = {v: sum(r["verdict"] == v for r in group) for v in VERDICTS}
@@ -114,7 +114,7 @@ def import_audit(run_dir: Path, results_path: Path) -> dict[str, Any]:
             if r["verdict"] != "valid"
         ],
     }
-    (run_dir / f"{prefix}audit_summary.json").write_text(json.dumps(summary, indent=2))
+    (run_dir / f"{prefix}audit_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8", newline="\n")
     return summary
 
 

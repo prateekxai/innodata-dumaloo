@@ -1,0 +1,23 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- /app/.venv/bin/python
+rootdir: /app
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0
+collecting ... collected 66 items / 53 deselected / 13 selected
+
+tests/test_contrast.py::test_pairs_change_one_value_and_flip_the_answer PASSED [  7%]
+tests/test_contrast.py::test_pairs_are_reproducible PASSED               [ 15%]
+tests/test_new_families.py::test_the_pixel_check_catches_a_gear_drawn_out_of_mesh PASSED [ 23%]
+tests/test_new_families.py::test_the_pixel_check_catches_a_needle_in_the_wrong_place PASSED [ 30%]
+tests/test_new_families.py::test_contrast_edits_flip_the_answer PASSED   [ 38%]
+tests/test_new_families.py::test_photo_twins_keep_the_answer_and_are_reproducible PASSED [ 46%]
+tests/test_reproducible.py::test_fixed_run_matches_the_recorded_tasks PASSED [ 53%]
+tests/test_reproducible.py::test_compare_ignores_pixel_hashes_only PASSED [ 61%]
+tests/test_validators.py::test_grounding_rejects_missing_overlapping_and_clipped_labels PASSED [ 69%]
+tests/test_validators.py::test_grounding_rejects_label_answers_missing_from_the_image PASSED [ 76%]
+tests/test_validators.py::test_grounding_rejects_marks_hidden_by_the_legend PASSED [ 84%]
+tests/test_validators.py::test_grounding_rejects_cluttered_images_even_when_the_question_avoids_the_clutter PASSED [ 92%]
+tests/test_validators.py::test_ambiguity_rejects_numbers_that_cannot_be_read_precisely PASSED [100%]
+
+================ 13 passed, 53 deselected in 300.18s (0:05:00) =================

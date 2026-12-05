@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kernle AI</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23000'/%3E%3Cpath d='M10 8v16M10 16l9-8M13 13.5L21 24' stroke='%23fff' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+/* ------------------------------------------------------------------ tokens: black, white and greys only */
+:root {
+  --bg: #fafafa; --surface: #ffffff; --surface-2: #f4f4f5; --surface-3: #ececee;
+  --ink: #0a0a0a; --ink-2: #27272a; --muted: #6b6b73; --faint: #a1a1aa;
+  --line: #e7e7ea; --line-2: #d6d6db; --inv: #0a0a0a; --inv-ink: #ffffff;
+  --shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 24px -12px rgba(0,0,0,.12);
+  --shadow-lg: 0 24px 60px -20px rgba(0,0,0,.35);
+  --r: 12px; --r-sm: 8px;
+  --sans: "Inter", "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "Geist Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #070707; --surface: #0e0e0f; --surface-2: #161618; --surface-3: #1d1d20;
+    --ink: #f5f5f5; --ink-2: #dcdce0; --muted: #9a9aa3; --faint: #64646c;
+    --line: #222225; --line-2: #333338; --inv: #f5f5f5; --inv-ink: #0a0a0a;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.6); --shadow-lg: 0 24px 60px -20px rgba(0,0,0,.9);
+    color-scheme: dark; }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 14px; line-height: 1.5;
+  -webkit-font-smoothing: antialiased; font-feature-settings: "cv11", "ss01"; }
+a { color: inherit; }
+::selection { background: var(--inv); color: var(--inv-ink); }
+h1, h2, h3, h4 { margin: 0; letter-spacing: -0.02em; font-weight: 600; }
+code, pre, .mono { font-family: var(--mono); font-size: 12.5px; }
+code { background: var(--surface-2); border: 1px solid var(--line); padding: 1px 5px; border-radius: 5px; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* ------------------------------------------------------------------ primitives */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 34px; padding: 0 14px; border-radius: var(--r-sm);
+  border: 1px solid var(--line-2); background: var(--surface); font-weight: 500; font-size: 13.5px; cursor: pointer; white-space: nowrap;
+  transition: background .15s, border-color .15s, transform .05s, box-shadow .15s; text-decoration: none; }
+.btn:hover:not(:disabled) { background: var(--surface-2); border-color: var(--faint); }
+.btn:active:not(:disabled) { transform: translateY(1px); }
+.btn.primary { background: var(--inv); color: var(--inv-ink); border-color: var(--inv); box-shadow: 0 1px 0 rgba(255,255,255,.12) inset, 0 4px 14px -6px rgba(0,0,0,.5); }
+.btn.primary:hover:not(:disabled) { background: var(--ink-2); border-color: var(--ink-2); }
+.btn.ghost { border-color: transparent; background: transparent; }
+.btn.ghost:hover:not(:disabled) { background: var(--surface-2); border-color: transparent; }
+.btn.sm { height: 28px; padding: 0 10px; font-size: 12.5px; }
+.btn.lg { height: 42px; padding: 0 20px; font-size: 14.5px; }
+.btn.danger:hover:not(:disabled) { background: var(--inv); color: var(--inv-ink); border-color: var(--inv); }
+.btn:disabled { opacity: .4; cursor: not-allowed; }
+.link { background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-2); }
+.link:hover { text-decoration-color: var(--ink); }
+.kbd { font-family: var(--mono); font-size: 11px; border: 1px solid var(--line-2); border-bottom-width: 2px; border-radius: 5px; padding: 0 5px; color: var(--muted); background: var(--surface); line-height: 17px; }
+.input, select.input { height: 36px; padding: 0 11px; border-radius: var(--r-sm); border: 1px solid var(--line-2); background: var(--surface); min-width: 0; width: 100%; transition: border-color .15s, box-shadow .15s; }
+.input:hover { border-color: var(--faint); }
+.input:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ink) 12%, transparent); }
+select.input { appearance: none; padding-right: 30px; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: calc(100% - 15px) 15px, calc(100% - 10px) 15px; background-size: 5px 5px; background-repeat: no-repeat; }
+.field { display: grid; gap: 6px; }
+.field > span { font-size: 12px; font-weight: 500; color: var(--muted); }
+.field.runname > span:first-child { font-size: 14px; font-weight: 700; color: var(--ink); }
+.field.runname .input { height: 44px; font-size: 15px; font-weight: 600; }
+.check { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; }
+.check input { appearance: none; width: 16px; height: 16px; border: 1.5px solid var(--line-2); border-radius: 4px; margin: 0; display: grid; place-items: center; cursor: pointer; background: var(--surface); }
+.check input:checked { background: var(--inv); border-color: var(--inv); }
+.check input:checked::after { content: ""; width: 8px; height: 4px; border: 2px solid var(--inv-ink); border-top: 0; border-right: 0; transform: rotate(-45deg) translate(1px, -1px); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); }
+.pad { padding: 20px; }
+.badge { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 8px; border-radius: 999px; font-size: 11.5px; font-weight: 500;
+  border: 1px solid var(--line-2); color: var(--ink-2); background: var(--surface); white-space: nowrap; }
+.badge.solid { background: var(--inv); color: var(--inv-ink); border-color: var(--inv); }
+.badge.soft { background: var(--surface-2); border-color: transparent; color: var(--muted); }
+.badge.dashed { border-style: dashed; color: var(--muted); }
+.badge.x { border-style: dashed; color: var(--ink); text-decoration: line-through; text-decoration-color: var(--faint); }
+.eyebrow { font-family: var(--mono); font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.muted { color: var(--muted); } .faint { color: var(--faint); } .small { font-size: 12.5px; } .tiny { font-size: 11.5px; }
+.row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; } .spacer { flex: 1; }
+.stack { display: grid; gap: 16px; } .stack-sm { display: grid; gap: 8px; }
+.grid2 { display: grid; gap: 20px; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; }
+.num { font-variant-numeric: tabular-nums; }
+.spin { display: inline-block; width: 13px; height: 13px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .7s linear infinite; flex: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.pulse { width: 7px; height: 7px; border-radius: 50%; background: var(--ink); position: relative; flex: none; }
+.pulse::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 1.5px solid var(--ink); animation: ping 1.4s ease-out infinite; }
+@keyframes ping { from { opacity: .8; transform: scale(.4); } to { opacity: 0; transform: scale(1.4); } }
+.skeleton { background: linear-gradient(90deg, var(--surface-2), var(--surface-3), var(--surface-2)); background-size: 200% 100%; animation: sh 1.2s ease infinite; border-radius: var(--r); }
+@keyframes sh { to { background-position: -200% 0; } }
+.fade-in { animation: fi .25s ease both; } @keyframes fi { from { opacity: 0; transform: translateY(4px); } }
+table.t { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.t th { text-align: left; font-weight: 500; color: var(--muted); font-size: 12px; padding: 10px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+table.t td { padding: 11px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.t tr:last-child td { border-bottom: 0; }
+table.t .r { text-align: right; font-variant-numeric: tabular-nums; }
+.callout { border: 1px solid var(--line-2); background: var(--surface-2); border-radius: var(--r-sm); padding: 11px 14px; font-size: 13px; display: flex; gap: 10px; align-items: flex-start; }
+.callout.strong { background: var(--inv); color: var(--inv-ink); border-color: var(--inv); }
+.callout .i { font-family: var(--mono); font-weight: 700; }
+
+/* ------------------------------------------------------------------ chrome */
+.nav { position: sticky; top: 0; z-index: 20; height: 60px; display: flex; align-items: center; gap: 18px; padding: 0 28px;
+  background: color-mix(in srgb, var(--bg) 80%, transparent); backdrop-filter: saturate(180%) blur(14px); border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 650; letter-spacing: -0.02em; font-size: 15.5px; }
+.logo { width: 26px; height: 26px; border-radius: 7px; background: var(--inv); color: var(--inv-ink); display: grid; place-items: center; }
+.navlinks { display: flex; gap: 2px; margin-left: 12px; }
+.navlinks a { text-decoration: none; padding: 6px 11px; border-radius: 7px; color: var(--muted); font-weight: 500; font-size: 13.5px; }
+.navlinks a:hover { color: var(--ink); background: var(--surface-2); }
+.navlinks a.on { color: var(--ink); }
+.searchbtn { display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 8px 0 12px; border-radius: var(--r-sm); border: 1px solid var(--line-2);
+  background: var(--surface); color: var(--muted); cursor: pointer; min-width: 240px; font-size: 13px; }
+.searchbtn:hover { border-color: var(--faint); }
+.searchbtn .spacer { flex: 1; }
+.jobsbtn { position: relative; }
+.userchip { display: flex; align-items: center; gap: 8px; padding-left: 14px; border-left: 1px solid var(--line); }
+.userchip .av { width: 28px; height: 28px; border-radius: 50%; background: var(--ink); color: var(--bg); display: grid; place-items: center; font-weight: 600; font-size: 12px; text-transform: uppercase; }
+.userchip .un { font-weight: 500; font-size: 13px; max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 760px) { .userchip .un { display: none; } }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 36px 28px 80px; }
+
+/* ------------------------------------------------------------------ dashboard */
+.hero { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); padding: 52px 48px; box-shadow: var(--shadow); }
+.hero::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 34px 34px; mask-image: radial-gradient(ellipse 70% 90% at 85% 0%, #000 10%, transparent 70%); -webkit-mask-image: radial-gradient(ellipse 70% 90% at 85% 0%, #000 10%, transparent 70%); opacity: .8; }
+.hero > * { position: relative; }
+.hero h1 { font-size: clamp(34px, 4.4vw, 54px); line-height: 1.02; letter-spacing: -0.045em; font-weight: 650; max-width: 760px; margin: 14px 0 16px; }
+.hero h1 em { font-style: normal; color: var(--muted); }
+.hero p.lead { font-size: 16.5px; color: var(--muted); max-width: 620px; margin: 0 0 28px; }
+.statrow { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 40px; border-top: 1px solid var(--line); }
+.statrow > div { padding: 18px 20px 0 0; }
+.statrow > div + div { padding-left: 20px; border-left: 1px solid var(--line); }
+.statrow .v { font-size: 28px; font-weight: 600; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.statrow .l { font-size: 12.5px; color: var(--muted); }
+.section-h { display: flex; align-items: end; gap: 12px; margin: 48px 0 18px; flex-wrap: wrap; }
+.section-h h2 { font-size: 22px; letter-spacing: -0.03em; }
+.seg { display: inline-flex; padding: 3px; border-radius: 9px; background: var(--surface-2); border: 1px solid var(--line); }
+.seg button { border: 0; background: none; padding: 5px 12px; border-radius: 6px; font-size: 13px; font-weight: 500; color: var(--muted); cursor: pointer; }
+.seg button.on { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 0 0 1px var(--line); }
+.runs { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
+.runcard { display: flex; flex-direction: column; gap: 14px; padding: 18px; text-decoration: none; transition: border-color .15s, transform .15s, box-shadow .15s; cursor: pointer; }
+.runcard:hover { border-color: var(--line-2); transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+.glyph { width: 38px; height: 38px; border-radius: 9px; border: 1px solid var(--line-2); display: grid; place-items: center; font-family: var(--mono); font-weight: 600; font-size: 12px; background: var(--surface-2); flex: none; }
+.runcard .name { font-weight: 600; letter-spacing: -0.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.segs { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+.segs i { height: 4px; border-radius: 2px; background: var(--surface-3); }
+.segs i.on { background: var(--ink); }
+.newcard { border: 1.5px dashed var(--line-2); background: transparent; box-shadow: none; display: grid; place-items: center; text-align: center; min-height: 170px; color: var(--muted); }
+.newcard:hover { border-color: var(--ink); color: var(--ink); transform: none; box-shadow: none; }
+.newcard .plus { width: 36px; height: 36px; border-radius: 50%; border: 1px solid currentColor; display: grid; place-items: center; font-size: 20px; margin: 0 auto 10px; }
+.how { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); overflow: hidden; }
+.how > div { padding: 22px; }
+.how > div + div { border-left: 1px solid var(--line); }
+.how .n { font-family: var(--mono); font-size: 12px; color: var(--faint); }
+.how h4 { margin: 10px 0 6px; font-size: 15px; }
+.how p { margin: 0; color: var(--muted); font-size: 13px; }
+
+/* ------------------------------------------------------------------ new run */
+.newgrid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; align-items: start; }
+.stepper-h { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.stepper-h .n { width: 24px; height: 24px; border-radius: 50%; background: var(--inv); color: var(--inv-ink); display: grid; place-items: center; font-size: 12px; font-weight: 600; font-family: var(--mono); }
+.fams { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.fam { text-align: left; padding: 16px; border-radius: var(--r); border: 1px solid var(--line-2); background: var(--surface); cursor: pointer; display: flex; gap: 14px; transition: border-color .15s, box-shadow .15s; }
+.fam:hover { border-color: var(--faint); }
+.fam.on { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+.fam.on .glyph { background: var(--inv); color: var(--inv-ink); border-color: var(--inv); }
+.fam b { display: block; margin-bottom: 3px; }
+.fam span { color: var(--muted); font-size: 12.5px; }
+.params { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.modes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.mode { padding: 14px 16px; border: 1px solid var(--line-2); border-radius: var(--r); cursor: pointer; display: flex; gap: 12px; align-items: flex-start; background: var(--surface); }
+.mode.on { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+.mode .radio { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--line-2); flex: none; margin-top: 2px; display: grid; place-items: center; }
+.mode.on .radio { border-color: var(--ink); } .mode.on .radio::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--ink); }
+.summary { position: sticky; top: 84px; }
+.cmd { background: var(--inv); color: var(--inv-ink); border-radius: var(--r-sm); padding: 14px; font-family: var(--mono); font-size: 12px; line-height: 1.7; overflow-x: auto; white-space: pre; }
+.cmd .p { opacity: .45; user-select: none; }
+
+/* ------------------------------------------------------------------ run page */
+.crumbs { display: flex; gap: 8px; align-items: center; color: var(--muted); font-size: 13px; margin-bottom: 12px; }
+.crumbs a { text-decoration: none; } .crumbs a:hover { color: var(--ink); }
+.runhead { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+.runhead h1 { font-size: 30px; letter-spacing: -0.035em; }
+.tabs { position: sticky; top: 60px; z-index: 10; background: color-mix(in srgb, var(--bg) 85%, transparent); backdrop-filter: blur(12px);
+  display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin: 26px 0 26px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tabs a { position: relative; padding: 12px 12px 13px; text-decoration: none; color: var(--muted); font-weight: 500; font-size: 13.5px; white-space: nowrap; }
+.tabs a:hover { color: var(--ink); }
+.tabs a.on { color: var(--ink); }
+.tabs a.on::after { content: ""; position: absolute; left: 8px; right: 8px; bottom: 0; height: 2px; background: var(--ink); border-radius: 2px; }
+.tabs .ct { font-family: var(--mono); font-size: 11px; color: var(--faint); margin-left: 4px; }
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); box-shadow: var(--shadow); overflow: hidden; }
+.kpis > div { padding: 20px 22px; }
+.kpis > div + div { border-left: 1px solid var(--line); }
+.kpis .l { font-size: 12.5px; color: var(--muted); font-weight: 500; }
+.kpis .v { font-size: 32px; font-weight: 600; letter-spacing: -0.04em; margin: 6px 0 2px; font-variant-numeric: tabular-nums; }
+.kpis .s { font-size: 12px; color: var(--faint); }
+.meter { height: 4px; background: var(--surface-3); border-radius: 2px; overflow: hidden; margin-top: 10px; }
+.meter > i { display: block; height: 100%; background: var(--ink); border-radius: 2px; }
+.timeline { position: relative; }
+.tl { position: relative; display: grid; grid-template-columns: 32px 1fr; gap: 16px; padding-bottom: 22px; }
+.tl:last-child { padding-bottom: 0; }
+.tl::before { content: ""; position: absolute; left: 15.5px; top: 32px; bottom: 0; width: 1px; background: var(--line-2); }
+.tl:last-child::before { display: none; }
+.tl .dotn { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line-2); background: var(--surface); display: grid; place-items: center; font-family: var(--mono); font-size: 12px; color: var(--muted); z-index: 1; }
+.tl.done .dotn { background: var(--inv); color: var(--inv-ink); border-color: var(--inv); }
+.tl.done::before { background: var(--ink); }
+.tl h4 { font-size: 14.5px; letter-spacing: -0.01em; margin-top: 5px; }
+.tl p { margin: 3px 0 0; color: var(--muted); font-size: 13px; }
+.tl .res { color: var(--ink); font-size: 13px; margin-top: 6px; font-weight: 500; }
+.tl .acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
+.tl .acts .input { width: 84px; height: 28px; font-size: 12.5px; }
+.bars .b { display: grid; grid-template-columns: minmax(0, 1fr) 90px 40px; gap: 10px; align-items: center; padding: 5px 0; font-size: 13px; }
+.bars .b .meter { margin: 0; }
+
+/* tasks */
+.toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 18px; }
+.toolbar .input { width: auto; }
+.tasks { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
+.task { display: flex; flex-direction: column; overflow: hidden; }
+.task .media { position: relative; background: #fff; border-bottom: 1px solid var(--line); display: grid; place-items: center; height: 250px; cursor: zoom-in; overflow: hidden; }
+.task .media img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; transition: transform .25s; }
+.task .media:hover img { transform: scale(1.02); }
+.task .media .vs { position: absolute; left: 10px; bottom: 10px; display: flex; gap: 2px; padding: 2px; background: rgba(255,255,255,.9); border: 1px solid #e4e4e7; border-radius: 8px; backdrop-filter: blur(6px); }
+.task .media .vs button { border: 0; background: none; font-size: 11.5px; font-weight: 500; padding: 3px 9px; border-radius: 6px; cursor: pointer; color: #6b6b73; }
+.task .media .vs button.on { background: #0a0a0a; color: #fff; }
+.task .body { padding: 16px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
+.task .q { font-weight: 500; line-height: 1.45; letter-spacing: -0.005em; }
+.answerbox { border: 1px solid var(--line); background: var(--surface-2); border-radius: var(--r-sm); padding: 10px 12px; font-size: 13px; }
+.answerbox ol { margin: 6px 0 0; padding-left: 18px; color: var(--muted); }
+.try { display: flex; gap: 8px; }
+.try .input { height: 34px; }
+details summary { cursor: pointer; list-style: none; font-size: 12.5px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+details summary::-webkit-details-marker { display: none; }
+details summary::before { content: "+"; font-family: var(--mono); width: 14px; }
+details[open] summary::before { content: "−"; }
+.chips { display: flex; gap: 5px; flex-wrap: wrap; }
+.verdict { font-size: 13px; }
+.pager { display: flex; gap: 10px; align-items: center; justify-content: center; margin-top: 26px; }
+.empty { text-align: center; padding: 70px 20px; color: var(--muted); border: 1px dashed var(--line-2); border-radius: var(--r); }
+.empty h3 { color: var(--ink); margin-bottom: 6px; font-size: 16px; }
+iframe.report { width: 100%; height: calc(100vh - 210px); min-height: 500px; border: 1px solid var(--line); border-radius: var(--r); background: #fff; box-shadow: var(--shadow); }
+
+/* ------------------------------------------------------------------ overlays */
+.scrim { position: fixed; inset: 0; background: rgba(0,0,0,.45); backdrop-filter: blur(3px); z-index: 40; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.scrim.open { opacity: 1; pointer-events: auto; }
+.drawer { position: fixed; right: 12px; top: 12px; bottom: 12px; width: min(620px, calc(100vw - 24px)); background: var(--surface); border: 1px solid var(--line);
+  border-radius: 16px; box-shadow: var(--shadow-lg); z-index: 50; display: flex; flex-direction: column; transform: translateX(calc(100% + 24px)); transition: transform .25s cubic-bezier(.2,.8,.2,1); }
+.drawer.open { transform: none; }
+.drawer header { padding: 18px 20px; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 10px; }
+.drawer .body { overflow: auto; padding: 16px 20px 20px; flex: 1; display: grid; gap: 12px; align-content: start; }
+.job { border: 1px solid var(--line); border-radius: var(--r); padding: 14px; background: var(--surface); }
+.job .steps { font-family: var(--mono); font-size: 11.5px; color: var(--faint); margin-top: 8px; line-height: 1.7; word-break: break-all; }
+pre.term { background: #0a0a0a; color: #e5e5e5; padding: 14px; border-radius: var(--r-sm); max-height: 360px; overflow: auto; white-space: pre-wrap; word-break: break-word; margin: 12px 0 0;
+  font-size: 12px; line-height: 1.6; border: 1px solid #262626; }
+pre.term .dim { color: #737373; }
+.modal { position: fixed; inset: 0; z-index: 60; display: none; align-items: center; justify-content: center; padding: 24px; }
+.modal.open { display: flex; }
+.modal .box { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; max-width: min(1080px, 96vw); max-height: 90vh; overflow: auto; width: 100%; box-shadow: var(--shadow-lg); animation: pop .18s ease; }
+@keyframes pop { from { opacity: 0; transform: scale(.98) translateY(6px); } }
+.modal .mh { display: flex; align-items: center; gap: 10px; padding: 18px 22px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--surface); z-index: 1; }
+.modal .mb { padding: 22px; }
+.lightbox img { max-width: 100%; max-height: 74vh; display: block; margin: 0 auto; background: #fff; border-radius: 8px; }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 8px 18px; font-size: 13px; margin: 0; }
+.kv dt { color: var(--muted); } .kv dd { margin: 0; word-break: break-all; }
+.palette { position: fixed; inset: 0; z-index: 70; display: none; align-items: flex-start; justify-content: center; padding-top: 14vh; background: rgba(0,0,0,.4); backdrop-filter: blur(3px); }
+.modal.open { background: rgba(0,0,0,.45); backdrop-filter: blur(3px); }
+.palette.open { display: flex; }
+.palette .box { width: min(620px, 92vw); background: var(--surface); border: 1px solid var(--line-2); border-radius: 14px; box-shadow: var(--shadow-lg); overflow: hidden; animation: pop .15s ease; }
+.palette input { width: 100%; height: 54px; border: 0; border-bottom: 1px solid var(--line); background: transparent; padding: 0 20px; font-size: 16px; outline: none; }
+.palette .list { max-height: 380px; overflow: auto; padding: 6px; }
+.palette .grp { font-size: 11.5px; color: var(--faint); padding: 10px 12px 4px; font-family: var(--mono); text-transform: uppercase; letter-spacing: .06em; }
+.palette .it { display: flex; align-items: center; gap: 12px; padding: 9px 12px; border-radius: 8px; cursor: pointer; }
+.palette .it.on { background: var(--surface-2); }
+.palette .it .glyph { width: 28px; height: 28px; font-size: 10.5px; border-radius: 7px; }
+.palette .foot { display: flex; gap: 14px; padding: 10px 16px; border-top: 1px solid var(--line); font-size: 12px; color: var(--faint); }
+.toast { position: fixed; bottom: 22px; left: 50%; transform: translate(-50%, 12px); background: var(--inv); color: var(--inv-ink); padding: 11px 18px; border-radius: 10px; z-index: 80;
+  font-size: 13.5px; font-weight: 500; opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none; max-width: 80vw; box-shadow: var(--shadow-lg); display: flex; gap: 10px; align-items: center; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.activity { position: fixed; right: 20px; bottom: 20px; z-index: 30; display: none; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 999px; background: var(--inv); color: var(--inv-ink);
+  font-size: 13px; font-weight: 500; box-shadow: var(--shadow-lg); cursor: pointer; max-width: min(420px, 80vw); }
+.activity.show { display: flex; }
+.activity span.t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.activity .pulse { background: var(--inv-ink); } .activity .pulse::after { border-color: var(--inv-ink); }
+footer.foot { border-top: 1px solid var(--line); margin-top: 60px; padding-top: 22px; display: flex; gap: 14px; flex-wrap: wrap; color: var(--faint); font-size: 12.5px; }
+
+/* ------------------------------------------------------------------ guidance: hints, help, onboarding, live progress */
+.hint { display: inline-grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; border: 1px solid var(--line-2); color: var(--muted);
+  font-size: 10px; font-weight: 600; cursor: help; position: relative; vertical-align: 1px; margin-left: 5px; font-style: normal; background: var(--surface); }
+.hint:hover, .hint:focus { color: var(--ink); border-color: var(--ink); outline: none; }
+.hint::after { content: attr(data-tip); position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%); width: max-content; max-width: 260px;
+  background: var(--inv); color: var(--inv-ink); font-size: 12px; font-weight: 400; line-height: 1.45; padding: 8px 10px; border-radius: 8px; white-space: normal; text-align: left;
+  box-shadow: var(--shadow-lg); opacity: 0; pointer-events: none; transition: opacity .12s; z-index: 30; letter-spacing: 0; text-transform: none; font-family: var(--sans); }
+.hint:hover::after, .hint:focus::after { opacity: 1; }
+.help-text { font-size: 12px; color: var(--muted); line-height: 1.45; }
+.fam .ex { display: block; margin-top: 8px; font-size: 12px; color: var(--ink-2); font-style: italic; }
+.seedrow { display: flex; gap: 6px; } .seedrow .input { flex: 1; }
+.plan { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; counter-reset: plan; }
+.plan li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; font-size: 13px; line-height: 1.45; counter-increment: plan; }
+.plan li::before { content: counter(plan); width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--line-2); display: grid; place-items: center; font-size: 11px; font-family: var(--mono); color: var(--muted); }
+.plan li b { display: block; font-weight: 600; }
+.plan li span { color: var(--muted); font-size: 12.5px; }
+.estimate { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: var(--r-sm); background: var(--surface-2); font-size: 12.5px; }
+.estimate b { font-size: 14px; }
+details.tech summary { font-size: 12px; }
+details.tech .cmd { margin-top: 8px; }
+
+/* guide checklist */
+.guide { margin-top: 28px; padding: 22px 24px; }
+.guide .gtop { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.guide .gbar { height: 4px; background: var(--surface-3); border-radius: 2px; overflow: hidden; width: 140px; }
+.guide .gbar i { display: block; height: 100%; background: var(--ink); transition: width .4s; }
+.gsteps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 18px; }
+.gstep { border: 1px solid var(--line); border-radius: var(--r); padding: 14px; display: flex; flex-direction: column; gap: 8px; background: var(--surface); }
+.gstep.done { background: var(--surface-2); border-style: dashed; }
+.gstep .gh { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 13.5px; }
+.gstep .tick { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--line-2); display: grid; place-items: center; font-size: 11px; flex: none; }
+.gstep.done .tick { background: var(--inv); color: var(--inv-ink); border-color: var(--inv); }
+.gstep.done .gh span:last-child { text-decoration: line-through; text-decoration-color: var(--faint); color: var(--muted); }
+.gstep p { margin: 0; font-size: 12.5px; color: var(--muted); flex: 1; }
+.gstep .btn { align-self: flex-start; }
+.how .where { margin-top: 10px; font-size: 12px; color: var(--ink-2); }
+.how .where b { font-weight: 600; }
+
+/* run page guidance */
+.tabhelp { margin: -14px 0 22px; font-size: 13px; color: var(--muted); display: flex; gap: 8px; align-items: flex-start; }
+.tabhelp .i { font-family: var(--mono); font-weight: 700; color: var(--ink); }
+.nexts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.nexts a { display: flex; flex-direction: column; gap: 4px; padding: 16px; border: 1px solid var(--line); border-radius: var(--r); text-decoration: none; background: var(--surface); transition: border-color .15s, transform .15s; }
+.nexts a:hover { border-color: var(--ink); transform: translateY(-1px); }
+.nexts a b { font-size: 14px; } .nexts a span { font-size: 12.5px; color: var(--muted); }
+.nexts a .arrow { margin-top: 6px; font-size: 12.5px; font-weight: 600; color: var(--ink); }
+.livebar { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: var(--r); background: var(--inv); color: var(--inv-ink); margin-bottom: 22px; flex-wrap: wrap; }
+.livebar .meta { flex: 1; min-width: 200px; }
+.livebar .meta b { display: block; font-size: 14px; }
+.livebar .meta span { font-size: 12.5px; opacity: .75; }
+.livebar .pbar { width: 180px; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--inv-ink) 22%, transparent); overflow: hidden; }
+.livebar .pbar i { display: block; height: 100%; background: var(--inv-ink); transition: width .5s; }
+.livebar .btn { background: transparent; color: var(--inv-ink); border-color: color-mix(in srgb, var(--inv-ink) 35%, transparent); }
+.livebar .btn:hover:not(:disabled) { background: color-mix(in srgb, var(--inv-ink) 12%, transparent); }
+
+/* job progress page */
+.jobpage { max-width: 860px; margin: 0 auto; }
+.jobhead { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+.jobhead h1 { font-size: 28px; letter-spacing: -0.035em; }
+.bigbar { height: 10px; border-radius: 5px; background: var(--surface-3); overflow: hidden; margin: 22px 0 10px; }
+.bigbar i { display: block; height: 100%; background: var(--ink); border-radius: 5px; transition: width .6s cubic-bezier(.2,.8,.2,1); }
+.bigbar.indet i { width: 35% !important; animation: indet 1.3s ease-in-out infinite; }
+@keyframes indet { from { transform: translateX(-100%); } to { transform: translateX(290%); } }
+.now { display: flex; gap: 12px; align-items: flex-start; padding: 16px 18px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface-2); margin-top: 18px; }
+.now b { display: block; font-size: 14.5px; margin-bottom: 2px; }
+.now p { margin: 0; color: var(--muted); font-size: 13px; }
+.now .live { font-family: var(--mono); font-size: 12px; color: var(--ink-2); margin-top: 8px; }
+.jsteps { margin-top: 26px; }
+.jstep { display: grid; grid-template-columns: 34px 1fr auto; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); align-items: start; }
+.jstep:first-child { border-top: 0; }
+.jstep .ic { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line-2); display: grid; place-items: center; font-family: var(--mono); font-size: 12px; color: var(--muted); background: var(--surface); }
+.jstep.done .ic { background: var(--inv); color: var(--inv-ink); border-color: var(--inv); }
+.jstep.running .ic { border-color: var(--ink); color: var(--ink); }
+.jstep.failed .ic { border-style: dashed; border-color: var(--ink); color: var(--ink); }
+.jstep h4 { font-size: 14.5px; margin-top: 6px; }
+.jstep.waiting h4 { color: var(--muted); }
+.jstep p { margin: 3px 0 0; color: var(--muted); font-size: 13px; }
+.jstep .res { margin-top: 6px; font-size: 13px; font-weight: 500; }
+.jstep .st { font-size: 12px; color: var(--faint); margin-top: 8px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.jstep .mini { height: 4px; border-radius: 2px; background: var(--surface-3); overflow: hidden; margin-top: 10px; max-width: 320px; }
+.jstep .mini i { display: block; height: 100%; background: var(--ink); transition: width .5s; }
+.resultcard { margin-top: 24px; padding: 26px; border-radius: 16px; border: 1px solid var(--ink); background: var(--surface); box-shadow: var(--shadow-lg); }
+.resultcard h2 { font-size: 22px; letter-spacing: -0.03em; }
+.resultstats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 18px 0 20px; }
+.resultstats > div { border: 1px solid var(--line); border-radius: var(--r-sm); padding: 12px 14px; }
+.resultstats .v { font-size: 22px; font-weight: 600; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.resultstats .l { font-size: 12px; color: var(--muted); }
+.leave { margin-top: 18px; font-size: 12.5px; color: var(--muted); display: flex; gap: 8px; align-items: flex-start; }
+
+/* help & welcome */
+.helpgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+.gloss { display: grid; grid-template-columns: max-content 1fr; gap: 9px 16px; margin: 0; font-size: 13px; }
+.gloss dt { font-weight: 600; } .gloss dd { margin: 0; color: var(--muted); }
+.wheremap { display: grid; gap: 8px; }
+.wheremap div { display: grid; grid-template-columns: 120px 1fr; gap: 12px; font-size: 13px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.wheremap div:last-child { border-bottom: 0; }
+.wheremap b { font-weight: 600; } .wheremap span { color: var(--muted); }
+.welcome { max-width: 640px; margin: 0 auto; text-align: center; padding: 6px 4px 4px; }
+.welcome .logo { width: 44px; height: 44px; border-radius: 12px; margin: 0 auto 18px; }
+.welcome h2 { font-size: 26px; letter-spacing: -0.035em; }
+.welcome > p { color: var(--muted); font-size: 15px; margin: 10px auto 26px; max-width: 520px; }
+.wsteps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; text-align: left; margin-bottom: 26px; }
+.wsteps div { border: 1px solid var(--line); border-radius: var(--r); padding: 16px; }
+.wsteps .n { width: 26px; height: 26px; border-radius: 50%; background: var(--inv); color: var(--inv-ink); display: grid; place-items: center; font-size: 12px; font-weight: 600; font-family: var(--mono); margin-bottom: 10px; }
+.wsteps b { display: block; margin-bottom: 4px; } .wsteps span { font-size: 12.5px; color: var(--muted); }
+.toast.act { pointer-events: auto; }
+.toast .tbtn { background: var(--inv-ink); color: var(--inv); border: 0; border-radius: 6px; padding: 4px 10px; font-weight: 600; font-size: 12.5px; cursor: pointer; }
+
+.brand, .navlinks a { white-space: nowrap; }
+@media (max-width: 1260px) {
+  .nav { gap: 12px; } .searchbtn { min-width: 0; } .searchbtn .lbl, .searchbtn .kbd, .searchbtn .spacer, .lbl-help { display: none; } .userchip .un { display: none; }
+}
+@media (max-width: 980px) {
+  .gsteps { grid-template-columns: 1fr 1fr; } .nexts, .resultstats { grid-template-columns: 1fr 1fr; } .helpgrid { grid-template-columns: 1fr; }
+  .grid2, .newgrid { grid-template-columns: 1fr; } .summary { position: static; }
+  .how { grid-template-columns: 1fr 1fr; } .how > div:nth-child(3) { border-left: 0; } .how > div:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .kpis, .statrow { grid-template-columns: 1fr 1fr; } .kpis > div:nth-child(3) { border-left: 0; } .kpis > div:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .searchbtn { min-width: 0; } .searchbtn .lbl, .navlinks, .lbl-help { display: none; }
+  .hero { padding: 36px 26px; } .params { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 620px) { .gsteps, .nexts, .wsteps { grid-template-columns: 1fr; } .jstep { grid-template-columns: 34px 1fr; } .jstep .st { grid-column: 2; }
+  .fams, .modes, .how { grid-template-columns: 1fr; } .how > div { border-left: 0 !important; } .wrap { padding: 24px 16px 60px; } .nav { padding: 0 12px; gap: 6px; }
+  .brand { font-size: 0; gap: 0; } .searchbtn, .userchip .av { display: none; } .nav .btn.ghost { padding: 0 8px; } .userchip { padding-left: 6px; } }
+</style>
+</head>
+<body>
+<nav class="nav">
+  <a class="brand" href="#/"><span class="logo"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M4 2.5v11M4 8l6.5-5.5M6.3 6.2 12 13.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>Kernle AI</a>
+  <div class="navlinks"><a href="#/" id="nl-home">Dashboard</a><a href="#/new" id="nl-new">New run</a><a href="#" onclick="openJobs();return false">Activity</a></div>
+  <span class="spacer"></span>
+  <button class="searchbtn" onclick="openPalette()" aria-label="Search"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.6"/><path d="m11 11 3 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lbl">Search runs and actions</span><span class="spacer"></span><span class="kbd">Ctrl K</span></button>
+  <button class="btn jobsbtn" id="jobsBtn" onclick="openJobs()" title="What is running now, and what ran before">Jobs</button>
+  <button class="btn ghost" onclick="openHelp()" title="How Kernle AI works, where to look, and what the words mean" aria-label="Help"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg><span class="lbl-help">Help</span></button>
+  <button class="btn ghost" onclick="openSettings()" title="Settings" aria-label="Settings"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+  <button class="btn primary" onclick="go('#/new')">New run</button>
+  <span id="userchip"></span>
+</nav>
+<main id="main"></main>
+
+<div class="scrim" id="scrim" onclick="closeJobs();closeModal()"></div>
+<aside class="drawer" id="jobs" aria-label="Jobs">
+  <header><div><h3>Jobs</h3><div class="small muted">Everything you start runs here in the background, one at a time. Click <b>Watch progress</b> to follow one live.</div></div><span class="spacer"></span><button class="btn ghost sm" onclick="closeJobs()">Close <span class="kbd">Esc</span></button></header>
+  <div class="body" id="jobsBody"></div>
+</aside>
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="box" id="modalBox"></div></div>
+<div class="palette" id="palette" onclick="if(event.target===this)closePalette()"><div class="box">
+  <input id="palIn" placeholder="Search runs, or type a command…" oninput="palRender()" onkeydown="palKey(event)" autocomplete="off">
+  <div class="list" id="palList"></div>
+  <div class="foot"><span><span class="kbd">↑</span> <span class="kbd">↓</span> to move</span><span><span class="kbd">Enter</span> to open</span><span><span class="kbd">Esc</span> to close</span></div>
+</div></div>
+<div class="activity" id="activity" onclick="openActivityPill()" title="Click to watch the progress"><span class="pulse"></span><span class="t" id="activityT"></span></div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const S = { info: null, runs: [], jobs: [], route: null, taskState: {}, jobPoll: null, openJob: null, overview: null, runFilter: "all", runQuery: "", newRun: null, pal: { items: [], i: 0 } };
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const pct = (a, b) => (b ? `${Math.round((100 * a) / b)}%` : "–");
+const fmt = (n) => (n == null ? "–" : Number(n).toLocaleString());
+const runKey = (r) => `${r.root}/${r.name}`;
+const runTitle = (r) => r.title || r.name;
+// The folder a typed run name is saved under; matches run_slug() in server.py.
+const runSlug = (t) => t.replace(/[^A-Za-z0-9._-]+/g, "-").replace(/^[^A-Za-z0-9]+/, "").slice(0, 80).replace(/[-._]+$/, "");
+const runHref = (r) => `#/run/${r.root}/${encodeURIComponent(r.name)}`;
+const fileUrl = (root, name, rel) => `/files/${encodeURIComponent(root)}/${encodeURIComponent(name)}/${rel.split("/").map(encodeURIComponent).join("/")}`;
+const GLYPH = { charts: "CH", instruments: "IN", connections: "CN", counting: "CT" };
+const FAMILY = {
+  charts: "Bar, grouped, stacked, line and pie charts. Read, compare, rank, total and trend questions.",
+  instruments: "Pressure gauges, syringes from 60 mL to 0.5 mL and analog clocks, read to the exact tick.",
+  connections: "Patch panels, valve networks and gear trains. Trace cables, reachability and gear direction.",
+  counting: "Dense scatter plots. Count the points on one side of a line, from about 30 to 800.",
+};
+const STEP_KEYS = ["generate", "pairs", "photos", "ocr", "ocr_photos", "models", "audit_results"];
+const ago = (t) => { const s = Date.now() / 1000 - t; return s < 60 ? "just now" : s < 3600 ? `${Math.floor(s / 60)}m ago` : s < 86400 ? `${Math.floor(s / 3600)}h ago` : `${Math.floor(s / 86400)}d ago`; };
+const dur = (s) => { s = Math.max(0, Math.round(s)); return s < 60 ? `${s}s` : `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, "0")}s`; };
+const cap = (s) => s[0].toUpperCase() + s.slice(1);
+
+// ------------------------------------------------------------------ plain-language guidance
+// A real question from each family, so people know what they'll get before they pick one.
+const EXAMPLE = {
+  charts: "In 2017, which country had the highest visitor count?",
+  instruments: "What does the gauge read, in psi?",
+  connections: "Which port on Panel 2 is the cable from port 17 on Panel 1 plugged into?",
+  counting: "How many machines (points) lie above the dashed line?",
+};
+// What each pipeline step does, in words a first-time user understands.
+const STEP_TEXT = {
+  generate: { name: "Draw the pictures and questions", doing: "Drawing each picture from random data, writing questions about it and computing the exact answer from that same data. Every candidate then goes through automatic checks, and unclear or unreadable ones are thrown out.", where: "tasks" },
+  pairs: { name: "Make contrast pairs", doing: "Copying each picture and changing one small detail so the correct answer flips. A model that guesses instead of looking gets caught.", where: "tasks" },
+  photos: { name: "Make photo twins", doing: "Re-shooting each picture the way a phone camera would (tilt, glare, blur, noise) while keeping the same answer, to test robustness.", where: "photos" },
+  ocr: { name: "Double-check the text", doing: "An independent text reader (Tesseract OCR) reads every label the questions depend on, to prove the text in each picture is legible.", where: "overview" },
+  ocr_photos: { name: "Double-check the text on the photos", doing: "The same independent text check, on the phone-photo versions.", where: "overview" },
+  models: { name: "Ask the AI models", doing: "Sending questions to the chosen models, with and without the picture, and scoring each reply against the known answer.", where: "models" },
+  audit: { name: "Build the audit page", doing: "Picking a blind sample of questions for a person to check by hand.", where: "audit" },
+  audit_import: { name: "Score your audit", doing: "Reading the results downloaded from the audit page and adding them to the report.", where: "audit" },
+  report: { name: "Rebuild the report", doing: "Collecting every result so far into the run's report page.", where: "report" },
+  compare: { name: "Compare two runs", doing: "Checking whether two runs contain exactly the same tasks.", where: null },
+  rebuild: { name: "Rebuild one task", doing: "Re-creating one task from its seed to prove it comes out identical.", where: null },
+};
+function stepKey(cmd) {
+  const a = cmd.replace(/^vtf /, "").split(" ");
+  if (a[0] === "ocr") return a.includes("--photos") ? "ocr_photos" : "ocr";
+  if (a[0] === "audit") return a.includes("--import") ? "audit_import" : "audit";
+  return STEP_TEXT[a[0]] ? a[0] : null;
+}
+const stepInfo = (cmd) => STEP_TEXT[stepKey(cmd)] || { name: cmd, doing: "", where: null };
+// Steps print "Generating 12/60" while they work: turn that into fractions for the progress bars.
+function progressOf(job) {
+  const n = job.steps.length || 1;
+  if (job.status === "done") return { overall: 1, step: 1 };
+  if (job.status !== "running") return { overall: 0, step: null };
+  const m = /(\d+)\/(\d+)\s*$/.exec(job.partial || "");
+  const frac = m && +m[2] ? Math.min(1, +m[1] / +m[2]) : null;
+  return { overall: Math.min(0.995, (job.step + (frac ?? 0)) / n), step: frac, done: m ? +m[1] : null, total: m ? +m[2] : null };
+}
+const isActive = (j) => j.status === "running" || j.status === "queued";
+const jobFor = (run) => (S.jobs || []).find((j) => isActive(j) && j.run && runKey(j.run) === runKey(run));
+const jobHref = (j) => `#/job/${j.id}`;
+// A small "?" that explains a term on hover or focus.
+const hint = (text) => `<i class="hint" tabindex="0" role="note" aria-label="${esc(text)}" data-tip="${esc(text)}">?</i>`;
+const TAB_HELP = {
+  overview: "The run at a glance: how many questions passed, which steps are done, and buttons to run the steps that are left.",
+  tasks: "Every question that passed the checks. Click a picture to zoom, switch between the Clean / Contrast / Photo versions, and type your own answer to test yourself.",
+  rejected: "Candidates the automatic checks threw out, each with the reason. These never become questions.",
+  photos: "The phone-photo versions of the questions: same question and answer, harder picture.",
+  models: "How AI models scored on this run. Evaluating needs an API key, and each request is billed by the model provider.",
+  audit: "Let a person check a sample by hand: build a page, answer it, then import the results here.",
+  report: "The full summary of this run, rebuilt after every step. Open it in its own tab to share or print it.",
+};
+const GLOSSARY = [
+  ["Run", "One batch of generated questions, saved under a name. Everything happens inside a run."],
+  ["Task", "One picture, one question, and the answer computed exactly from the data behind the picture."],
+  ["Family", "The type of picture: charts, instruments (gauges, syringes, clocks), connections (cables, valves, gears) or counting (dot plots)."],
+  ["Seed", "A number that decides the random choices. The same seed always gives the same questions, so results can be repeated."],
+  ["Difficulty config", "Optional settings. The “-hard” ones make busier, harder pictures."],
+  ["Candidate", "A question before checking. Ones that fail a check are rejected; the rest become tasks."],
+  ["Rejected", "Candidates the automatic checks threw out, for example an unreadable label or an ambiguous answer."],
+  ["Contrast pair", "A copy of a picture with one detail changed so the answer flips. Tests whether a model really looks."],
+  ["Photo twin", "The same picture made to look like a phone photo: angle, glare, blur. Same answer."],
+  ["OCR read-back", "An independent text reader (Tesseract) reads each label, proving the text in the picture is legible."],
+  ["Without image", "Asking a model the question with no picture. If it still gets it right, the question can be guessed."],
+  ["Audit", "A person checks a random sample by hand, without seeing the answers first."],
+  ["Report", "One page summarising a run: counts, checks and model scores."],
+  ["Job", "A step running in the background. Jobs run one at a time; watch them under Jobs."],
+];
+// Per-account "has done this" flags for the getting-started guide, kept in this browser.
+const flagKey = (k) => `kernle.${(S.info && S.info.user) || "local"}.${k}`;
+const flag = (k) => { try { return localStorage.getItem(flagKey(k)) === "1"; } catch (e) { return false; } };
+const setFlag = (k) => { try { localStorage.setItem(flagKey(k), "1"); } catch (e) {} };
+
+async function api(path, opts = {}) {
+  const init = { headers: {} };
+  if (opts.body !== undefined) { init.method = "POST"; init.body = JSON.stringify(opts.body); init.headers["Content-Type"] = "application/json"; }
+  const res = await fetch(path, init);
+  if (res.status === 401) { location.href = "/login"; throw new Error("Signed out"); }
+  const data = await res.json().catch(() => ({ error: res.statusText }));
+  if (!res.ok) throw new Error(data.error || res.statusText);
+  return data;
+}
+function toast(msg, ms = 2800, action) {
+  const t = $("#toast");
+  t.innerHTML = `<span>${esc(msg)}</span>${action ? `<button class="tbtn">${esc(action.label)}</button>` : ""}`;
+  t.classList.toggle("act", !!action);
+  if (action) t.querySelector(".tbtn").onclick = () => { t.classList.remove("show"); action.run(); };
+  t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), action ? Math.max(ms, 7000) : ms);
+}
+function go(hash) { closePalette(); if (location.hash === hash) render(); else location.hash = hash; }
+function openModal(title, body, actions = "", width = null) {
+  $("#modalBox").style.maxWidth = width ? `min(${width}px, 96vw)` : "";
+  $("#modalBox").innerHTML = `<div class="mh"><h3 style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${title}</h3>${actions}<button class="btn ghost sm" onclick="closeModal()">Close <span class="kbd">Esc</span></button></div><div class="mb">${body}</div>`;
+  $("#modal").classList.add("open"); $("#scrim").classList.add("open");
+}
+function closeModal() { $("#modal").classList.remove("open"); if (!$("#jobs").classList.contains("open")) $("#scrim").classList.remove("open"); }
+
+// ------------------------------------------------------------------ keyboard
+document.addEventListener("keydown", (e) => {
+  const typing = /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName);
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); $("#palette").classList.contains("open") ? closePalette() : openPalette(); return; }
+  if (e.key === "Escape") { closePalette(); closeModal(); closeJobs(); return; }
+  if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === "n") go("#/new");
+  else if (e.key === "?") openHelp();
+  else if (e.key === "j") openJobs();
+  else if (e.key === "h") go("#/");
+  else if (e.key === "/") { e.preventDefault(); openPalette(); }
+});
+
+// ------------------------------------------------------------------ command palette
+function openPalette() { $("#palette").classList.add("open"); $("#palIn").value = ""; S.pal.i = 0; palRender(); setTimeout(() => $("#palIn").focus(), 10); }
+function closePalette() { $("#palette").classList.remove("open"); }
+function palRender() {
+  const q = $("#palIn").value.trim().toLowerCase();
+  const actions = [
+    { g: "Actions", glyph: "+", label: "New run", sub: "Generate tasks or run the whole pipeline", run: () => go("#/new") },
+    { g: "Actions", glyph: "⌂", label: "Dashboard", sub: "All runs", run: () => go("#/") },
+    { g: "Actions", glyph: "▤", label: "Activity", sub: "Jobs and their output", run: () => { closePalette(); openJobs(); } },
+    { g: "Actions", glyph: "?", label: "Help", sub: "How it works, where to look, and what the words mean", run: () => { closePalette(); openHelp(); } },
+    { g: "Actions", glyph: "⚙", label: "Settings", sub: "API keys and environment", run: () => { closePalette(); openSettings(); } },
+  ];
+  const runs = S.runs.map((r) => ({ g: "Runs", glyph: GLYPH[r.family] || "··", label: runTitle(r), sub: `${r.root === "out" ? "Your run" : "Sample"} · ${r.family} · ${fmt(r.accepted)} tasks`, run: () => go(runHref(r)) }));
+  const items = [...runs, ...actions].filter((it) => !q || `${it.label} ${it.sub}`.toLowerCase().includes(q));
+  S.pal.items = items; S.pal.i = Math.min(S.pal.i, Math.max(0, items.length - 1));
+  let last = "";
+  $("#palList").innerHTML = items.length ? items.map((it, i) => {
+    const head = it.g !== last ? `<div class="grp">${it.g}</div>` : ""; last = it.g;
+    return `${head}<div class="it ${i === S.pal.i ? "on" : ""}" onmouseenter="S.pal.i=${i};palMark()" onclick="S.pal.items[${i}].run()"><span class="glyph">${esc(it.glyph)}</span><div style="min-width:0"><div style="font-weight:500">${esc(it.label)}</div><div class="tiny muted">${esc(it.sub)}</div></div></div>`;
+  }).join("") : `<div class="muted small" style="padding:22px;text-align:center">No matches</div>`;
+}
+function palMark() { document.querySelectorAll("#palList .it").forEach((el, i) => el.classList.toggle("on", i === S.pal.i)); }
+function palKey(e) {
+  if (e.key === "ArrowDown") { e.preventDefault(); S.pal.i = Math.min(S.pal.items.length - 1, S.pal.i + 1); palMark(); document.querySelectorAll("#palList .it")[S.pal.i]?.scrollIntoView({ block: "nearest" }); }
+  else if (e.key === "ArrowUp") { e.preventDefault(); S.pal.i = Math.max(0, S.pal.i - 1); palMark(); document.querySelectorAll("#palList .it")[S.pal.i]?.scrollIntoView({ block: "nearest" }); }
+  else if (e.key === "Enter") { e.preventDefault(); S.pal.items[S.pal.i]?.run(); }
+}
+
+// ------------------------------------------------------------------ runs
+async function loadRuns() {
+  S.runs = await api("/api/runs");
+  if (S.route && S.route.page === "home" && $("#runGrid")) renderRunGrid();
+}
+
+// ------------------------------------------------------------------ jobs
+// view "page": go to the job's live progress page (new runs, compare, rebuild).
+// Otherwise stay put: the run page shows a live progress bar at the top while the job works.
+async function submitJob(spec, { quiet, view } = {}) {
+  try {
+    const job = await api("/api/jobs", { body: spec });
+    S.jobs = [job, ...(S.jobs || []).filter((j) => j.id !== job.id)];
+    loadRuns();
+    if (view === "page") go(jobHref(job));
+    else {
+      if (!quiet) toast(`Started: ${stepInfo(job.steps[0]).name}. Progress is shown at the top of the page.`, 4200, { label: "Watch", run: () => go(jobHref(job)) });
+      updateLiveBar();
+      if (S.route && S.route.page === "run") window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    pollJobs();
+    return job;
+  } catch (e) { toast(e.message, 5000); throw e; }
+}
+function openJobs() { $("#jobs").classList.add("open"); $("#scrim").classList.add("open"); pollJobs(); }
+function closeJobs() { $("#jobs").classList.remove("open"); if (!$("#modal").classList.contains("open")) $("#scrim").classList.remove("open"); }
+function openActivityPill() { if (S.pillJob) go(`#/job/${S.pillJob}`); else openJobs(); }
+// Where a finished job's results are: the run's tab for that step, or the job page for compare/rebuild.
+function resultHref(j) {
+  if (!j.run) return jobHref(j);
+  const where = stepInfo(j.steps[j.steps.length - 1]).where;
+  const first = stepKey(j.steps[0]);
+  return first === "generate" ? runHref(j.run) : where ? `${runHref(j.run)}/${where}` : jobHref(j);
+}
+async function pollJobs() {
+  clearTimeout(S.jobPoll);
+  try {
+    const jobs = await api("/api/jobs");
+    S.jobs = jobs;
+    const running = jobs.filter(isActive);
+    const active = running.length;
+    const drawerOpen = $("#jobs").classList.contains("open");
+    const cur = running.find((j) => j.status === "running") || running[0];
+    $("#jobsBtn").innerHTML = active ? `<span class="spin"></span> Jobs <span class="mono">${active}</span>` : "Jobs";
+    const act = $("#activity");
+    // No pill where the page already shows this job: its progress page, or its run page (live bar on top).
+    const onItsPage = cur && S.route && ((S.route.page === "job" && S.route.id === cur.id) || (S.route.page === "run" && cur.run && runKey(cur.run) === runKey(S.route.run)));
+    if (cur && !drawerOpen && !onItsPage) {
+      S.pillJob = cur.id;
+      $("#activityT").textContent = cur.status === "queued" ? `Waiting to start: ${stepInfo(cur.steps[0]).name}` : `${stepInfo(cur.steps[cur.step]).name} · ${Math.round(progressOf(cur).overall * 100)}% · Watch →`;
+      act.classList.add("show");
+    } else act.classList.remove("show");
+    document.title = cur ? `(${Math.round(progressOf(cur).overall * 100)}%) ${stepInfo(cur.steps[cur.step]).name} · Kernle AI` : "Kernle AI";
+    // Jobs that were running at the last poll and aren't now have just finished.
+    const finished = S.prevActive ? jobs.filter((j) => S.prevActive.has(j.id) && !isActive(j)) : [];
+    S.prevActive = new Set(running.map((j) => j.id));
+    if (finished.length) {
+      await loadRuns();
+      for (const f of finished) {
+        const watching = S.route && S.route.page === "job" && S.route.id === f.id;
+        if (watching) continue; // the progress page shows its own result
+        const label = f.status === "done" ? "✓ Done" : f.status === "failed" ? "✕ Something went wrong" : "Cancelled";
+        toast(`${label}: ${jobLabel(f)}`, 6000, f.status === "done" ? { label: "See results", run: () => go(resultHref(f)) } : { label: "Details", run: () => go(jobHref(f)) });
+      }
+      if (S.route && S.route.page === "run" && finished.some((f) => f.run && runKey(f.run) === runKey(S.route.run))) refreshRunView();
+    } else if (active && (S._tick = (S._tick || 0) + 1) % 3 === 0) await loadRuns();
+    updateLiveBar();
+    if (S.route && S.route.page === "job") await tickJob();
+    if (drawerOpen) await renderJobs(jobs);
+    S.jobPoll = setTimeout(pollJobs, active || drawerOpen || (S.route && S.route.page === "job") ? 1000 : 4000);
+  } catch (e) { S.jobPoll = setTimeout(pollJobs, 4000); }
+}
+// The black progress bar at the top of a run page while a job works on that run.
+function updateLiveBar() {
+  const el = $("#runlive"); if (!el || !S.route || S.route.page !== "run") return;
+  const j = jobFor(S.route.run);
+  if (!j) { if (el.innerHTML) el.innerHTML = ""; return; }
+  const p = progressOf(j); const info = stepInfo(j.steps[j.step]);
+  const pc = Math.round(p.overall * 100);
+  el.innerHTML = `<div class="livebar fade-in"><span class="spin"></span>
+    <div class="meta"><b>${j.status === "queued" ? "Waiting to start" : "Working now"}: ${esc(info.name)}${j.steps.length > 1 ? ` · step ${j.step + 1} of ${j.steps.length}` : ""}</b><span>${esc(info.doing)}</span></div>
+    <div class="pbar"><i style="width:${pc}%"></i></div><b class="num">${pc}%</b>
+    <a class="btn sm" href="${jobHref(j)}">Watch details →</a></div>`;
+}
+const STATUS = {
+  done: '<span class="badge solid">✓ Done</span>', failed: '<span class="badge x">✕ Failed</span>', cancelled: '<span class="badge dashed">Cancelled</span>',
+  running: '<span class="badge"><span class="spin" style="width:10px;height:10px"></span> Running</span>', queued: '<span class="badge soft">Queued</span>',
+};
+// One plain sentence on where a job is.
+function jobState(j) {
+  const info = stepInfo(j.steps[j.step] || j.steps[0]);
+  const of = j.steps.length > 1 ? ` (step ${j.step + 1} of ${j.steps.length})` : "";
+  if (j.status === "running") return `Working on: ${info.name}${of}`;
+  if (j.status === "queued") return "Waiting in line: jobs run one at a time.";
+  if (j.status === "done") return `Finished in ${dur(j.ended - j.started)}.`;
+  if (j.status === "failed") return `Stopped at: ${info.name}${of}. Open it to see what went wrong.`;
+  return "Cancelled.";
+}
+async function renderJobs(jobs) {
+  const body = $("#jobsBody");
+  if (!jobs.length) { body.innerHTML = `<div class="empty"><h3>Nothing has run yet</h3>When you start a run or a step, it appears here and you can watch it live.<br><br><button class="btn primary" onclick="closeJobs();go('#/new')">Create a run →</button></div>`; return; }
+  const open = S.openJob;
+  let detail = null;
+  if (open != null && open > 0) { try { detail = await api(`/api/jobs/${open}`); } catch (e) {} }
+  const prev = $("#jobs pre.term"); const atBottom = !prev || prev.scrollTop + prev.clientHeight >= prev.scrollHeight - 24;
+  body.innerHTML = jobs.map((j) => {
+    const took = j.started ? dur((j.ended || Date.now() / 1000) - j.started) : "";
+    const showLog = detail && detail.id === j.id;
+    const lines = showLog ? detail.lines.map((l) => (l.startsWith("$ ") ? `<span class="dim">${esc(l)}</span>` : esc(l))).join("\n") : "";
+    const p = progressOf(j);
+    return `<div class="job">
+      <div class="row">${STATUS[j.status] || ""}<b style="flex:1;min-width:0">${esc(jobLabel(j))}</b><span class="mono faint">${took}</span></div>
+      <div class="small muted" style="margin-top:6px">${esc(jobState(j))}</div>
+      ${isActive(j) ? `<div class="meter"><i style="width:${Math.round(p.overall * 100)}%"></i></div>` : ""}
+      <div class="row" style="margin-top:12px">
+        <button class="btn sm ${isActive(j) ? "primary" : ""}" onclick="closeJobs();go('${jobHref(j)}')">${isActive(j) ? "Watch progress →" : "Details"}</button>
+        ${j.run && j.status === "done" ? `<button class="btn sm" onclick="closeJobs();go('${resultHref(j)}')">See results →</button>` : ""}
+        <button class="btn sm ghost" onclick="S.openJob=${showLog ? -1 : j.id};pollJobs()">${showLog ? "Hide technical output" : "Technical output"}</button>
+        <span class="spacer"></span>
+        ${isActive(j) ? `<button class="btn sm danger" onclick="cancelJob(${j.id})">Cancel</button>` : ""}</div>
+      ${showLog ? `<pre class="term">${lines}${detail.partial ? "\n" + esc(detail.partial) : ""}${detail.lines.length || detail.partial ? "" : '<span class="dim">Waiting for output…</span>'}</pre>` : ""}
+    </div>`;
+  }).join("");
+  const term = $("#jobs pre.term"); if (term && atBottom) term.scrollTop = term.scrollHeight;
+}
+async function cancelJob(id) {
+  if (!confirm("Stop this job? Steps already finished are kept.")) return;
+  await api(`/api/jobs/${id}/cancel`, { body: {} }); pollJobs();
+}
+
+// ------------------------------------------------------------------ live progress page (#/job/<id>)
+function renderJobPage(main) {
+  S.jobView = { id: S.route.id, cache: {}, result: undefined };
+  main.innerHTML = `<div class="wrap fade-in"><div class="jobpage">
+    <div class="crumbs"><a href="#/">Dashboard</a><span>/</span><a href="#" onclick="openJobs();return false">Jobs</a><span>/</span><span style="color:var(--ink)" id="jcrumb">Progress</span></div>
+    <div id="jhead"><div class="skeleton" style="height:120px"></div></div>
+    <div id="jnow"></div><div id="jresult"></div>
+    <div class="card pad jsteps" id="jstepsCard" style="display:none"><div class="row"><h3 style="font-size:15px">Steps</h3><span class="spacer"></span><span class="tiny muted" id="jstepsN"></span></div><div id="jsteps" style="margin-top:6px"></div></div>
+    <details class="tech" id="jlogd" style="margin-top:20px"><summary>Technical log: the raw output, for the curious</summary><pre class="term" id="jlog"></pre></details>
+    <div class="leave"><span class="mono">i</span><span>You can leave this page at any time: the job keeps running on the server. Come back from <b>Jobs</b> in the top bar, or from the run on your dashboard.</span></div>
+  </div>${foot()}</div>`;
+  tickJob();
+}
+// Run name from a job title like "Pipeline My run" or "Pairs out/my-run".
+const jobSubject = (j) => j.title.replace(/^(Pipeline|Generate|Pairs|Photos|OCR|Models|Audit page|Report|Compare|Rebuild|Import audit results) /, "").replace(/ \(photos\)$/, "");
+// A job in plain words: what it does, and to which run ("Make photo twins · My run").
+function jobLabel(j) {
+  const k = stepKey(j.steps[0] || "");
+  const r = j.run && (S.runs || []).find((x) => x.root === j.run.root && x.name === j.run.name);
+  const name = r ? runTitle(r) : jobSubject(j).replace(/^.*\//, "");
+  if (k === "generate") return `Build “${j.title.startsWith("Pipeline ") || j.title.startsWith("Generate ") ? jobSubject(j).replace(/^out\//, "") : name}”`;
+  if (!k || k === "compare" || k === "rebuild" || !j.run) return j.title;
+  return `${stepInfo(j.steps[0]).name} · ${name}`;
+}
+function setPart(id, html) { if (S.jobView.cache[id] !== html) { S.jobView.cache[id] = html; const el = $(`#${id}`); if (el) el.innerHTML = html; } }
+async function tickJob() {
+  if (!S.route || S.route.page !== "job" || !S.jobView || S.jobView.id !== S.route.id) return;
+  let j;
+  try { j = await api(`/api/jobs/${S.route.id}`); }
+  catch (e) {
+    setPart("jhead", `<div class="empty"><h3>This job isn't here any more</h3>Job history is kept until the server restarts. Your runs are safe on the dashboard.<br><br><a class="btn primary" href="#/">Go to the dashboard</a></div>`);
+    $("#jlogd").style.display = "none"; return;
+  }
+  const n = j.steps.length; const p = progressOf(j); const cur = stepInfo(j.steps[j.step]);
+  const first = stepKey(j.steps[0]); const building = first === "generate";
+  const subject = jobSubject(j);
+  const elapsed = j.started ? (j.ended || Date.now() / 1000) - j.started : 0;
+  const left = j.status === "running" && p.overall > 0.08 && elapsed > 4 ? elapsed * (1 - p.overall) / p.overall : null;
+  const pc = Math.round(p.overall * 100);
+  const title = { running: building ? `Building “${subject}”` : `${cur.name}`, queued: building ? `Getting ready to build “${subject}”` : `${stepInfo(j.steps[0]).name}: waiting`,
+    done: building ? `“${subject}” is ready` : `${stepInfo(j.steps[0]).name}: done`, failed: "Something went wrong", cancelled: "Cancelled" }[j.status];
+  $("#jcrumb").textContent = subject;
+  setPart("jhead", `<div class="jobhead"><div style="flex:1;min-width:260px">
+      <div class="row" style="gap:10px">${STATUS[j.status] || ""}<span class="small muted">${!j.started ? "Not started yet" : isActive(j) ? `${dur(elapsed)} so far` : `Took ${dur(elapsed)}`}${left != null ? ` · about ${dur(left)} left` : ""}</span></div>
+      <h1 style="margin-top:10px">${esc(title)}</h1>
+      ${j.run && !building ? `<div class="small muted" style="margin-top:4px">On the run “${esc(subject)}”</div>` : ""}</div>
+      <div class="row">${isActive(j) ? `<button class="btn danger" onclick="cancelJob(${j.id})">Cancel</button>` : ""}${j.run && j.status !== "queued" && (j.status !== "running" || !building) ? `<a class="btn" href="${runHref(j.run)}">Open the run</a>` : ""}</div></div>
+    ${j.status === "done" || j.status === "failed" || j.status === "cancelled" ? "" : `<div class="bigbar ${j.status === "queued" ? "indet" : ""}"><i style="width:${pc}%"></i></div>
+    <div class="row small muted"><b class="num" style="color:var(--ink)">${pc}%</b><span>${n > 1 ? `Step ${j.step + 1} of ${n}` : "One step"}</span></div>`}`);
+  // Each step's own output lines, split at the "$ vtf ..." line the server writes when a step starts.
+  const outputs = []; let k = -1;
+  for (const l of j.lines) { if (l.startsWith("$ ")) { k++; outputs[k] = []; } else if (k >= 0) outputs[k].push(l); }
+  const plain = (l) => !/^(Tasks|Report|Pairs|Photos|Audit page):|^\s|^(Generating|Pairing|Photographing|Reading|Asking)$|^Open it|^Note:/.test(l);
+  const humanize = (l) => l.replace(/^tesseract \S+ read back (.+?) labels \((.+?)\)\.?$/, "The text reader read back $1 labels correctly ($2).");
+  const resultLine = (ls) => humanize((ls || []).find(plain) || "");
+  // What is happening right now, in words.
+  let now = "";
+  if (j.status === "running") now = `<div class="now"><span class="spin" style="margin-top:3px"></span><div><b>Now: ${esc(cur.name)}</b><p>${esc(cur.doing)}</p>
+      <div class="live">${p.done != null ? `${fmt(p.done)} of ${fmt(p.total)} done` : esc(((outputs[j.step] || []).filter(plain).slice(-1)[0] || "Starting up…").slice(0, 160))}</div></div></div>`;
+  else if (j.status === "queued") now = `<div class="now"><span class="pulse" style="margin-top:6px"></span><div><b>Waiting in line</b><p>Another job is running. Jobs run one at a time so they never get in each other's way; this one starts as soon as it's free.</p></div></div>`;
+  else if (j.status === "failed") {
+    const tail = j.lines.filter((l) => !l.startsWith("$ ")).slice(-6).map(esc).join("\n");
+    now = `<div class="now" style="border-color:var(--ink)"><span class="mono" style="font-weight:700">!</span><div><b>“${esc(cur.name)}” didn't finish</b><p>The steps before it are kept. The last lines it printed are below; the full output is in the technical log.</p><pre class="term" style="max-height:160px">${tail || "No output."}</pre>
+      <div class="row" style="margin-top:12px">${j.run ? `<a class="btn" href="${runHref(j.run)}">Open the run</a>` : ""}<a class="btn" href="#/new">Start a new run</a></div></div></div>`;
+  }
+  else if (j.status === "cancelled") now = `<div class="now"><span class="mono">–</span><div><b>You cancelled this job</b><p>Steps that had already finished are kept.</p></div></div>`;
+  setPart("jnow", now);
+  // The steps, each with its state and its one-line result.
+  $("#jstepsCard").style.display = "";
+  $("#jstepsN").textContent = n > 1 ? `${j.status === "done" ? n : j.step} of ${n} finished` : "";
+  setPart("jsteps", j.steps.map((cmd, i) => {
+    const info = stepInfo(cmd);
+    const state = j.status === "done" || i < j.step ? "done" : i === j.step ? (j.status === "running" ? "running" : j.status === "failed" ? "failed" : j.status === "cancelled" ? "cancelled" : "waiting") : "waiting";
+    const icon = state === "done" ? "✓" : state === "running" ? '<span class="spin"></span>' : state === "failed" ? "✕" : String(i + 1);
+    const res = state === "done" ? resultLine(outputs[i]) : "";
+    return `<div class="jstep ${state}"><div class="ic">${icon}</div><div><h4>${esc(info.name)}</h4><p>${esc(info.doing)}</p>
+      ${res ? `<div class="res">${esc(res)}</div>` : ""}${state === "running" && p.step != null ? `<div class="mini"><i style="width:${Math.round(p.step * 100)}%"></i></div>` : ""}</div>
+      <div class="st">${state === "done" ? "Done" : state === "running" ? (p.done != null ? `${fmt(p.done)}/${fmt(p.total)}` : "Working…") : state === "failed" ? "Failed" : state === "cancelled" ? "Cancelled" : "Waiting"}</div></div>`;
+  }).join(""));
+  // The finished result, and where to look next.
+  if (j.status === "done" && j.run && S.jobView.result === undefined) {
+    S.jobView.result = null;
+    try { S.jobView.result = await api(`/api/runs/${j.run.root}/${encodeURIComponent(j.run.name)}`); } catch (e) {}
+    loadRuns();
+  }
+  let result = "";
+  if (j.status === "done" && j.run) {
+    const ov = S.jobView.result; const s = (ov && ov.summary) || {}; const base = runHref(j.run);
+    if (building) {
+      setFlag("built");
+      result = `<div class="resultcard fade-in"><div class="eyebrow">Finished in ${dur(elapsed)}</div><h2 style="margin-top:6px">Your run is ready. Here's what you got:</h2>
+        <div class="resultstats">
+          <div><div class="v">${fmt(s.accepted)}</div><div class="l">questions made${hint("Questions that passed every automatic check.")}</div></div>
+          <div><div class="v">${fmt((s.candidates || 0) - (s.accepted || 0))}</div><div class="l">thrown out by checks${hint("Candidates rejected because something was unclear or unreadable. You can see each one and why.")}</div></div>
+          <div><div class="v">${ov && ov.pairs ? fmt(ov.pairs.pairs) : "–"}</div><div class="l">contrast pairs${hint("Copies with one detail changed so the answer flips.")}</div></div>
+          <div><div class="v">${ov && ov.photos ? fmt(ov.photos.photos) : "–"}</div><div class="l">photo twins${hint("Phone-photo versions of each picture, same answer.")}</div></div></div>
+        <div class="small muted" style="margin-bottom:12px">Where to look next:</div>
+        <div class="nexts">
+          <a href="${base}/tasks"><b>Browse the questions</b><span>See each picture and its question. Type an answer to test yourself.</span><span class="arrow">Open Tasks →</span></a>
+          ${(s.candidates || 0) > (s.accepted || 0) ? `<a href="${base}/rejected"><b>See what was thrown out</b><span>Every rejected candidate, with the check it failed.</span><span class="arrow">Open Rejected →</span></a>`
+            : ov && ov.photos ? `<a href="${base}/photos"><b>Compare the photo twins</b><span>Each clean picture next to its phone-photo version. Same question, same answer.</span><span class="arrow">Open Photo twins →</span></a>`
+            : `<a href="${base}/report"><b>Read the report</b><span>A one-page summary of the run you can share.</span><span class="arrow">Open Report →</span></a>`}
+          <a href="${base}"><b>See the run overview</b><span>Counts, finished steps, and the steps you can still add.</span><span class="arrow">Open Overview →</span></a></div>
+        <div class="row" style="margin-top:18px"><a class="btn primary lg" href="${base}/tasks">Explore the questions →</a><a class="btn lg" href="#/new">Create another run</a></div></div>`;
+    } else {
+      const where = stepInfo(j.steps[n - 1]).where;
+      result = `<div class="resultcard fade-in"><div class="eyebrow">Finished in ${dur(elapsed)}</div><h2 style="margin-top:6px">Done.</h2>
+        <p class="muted" style="margin:6px 0 16px">${esc(resultLine(outputs[n - 1]) || "The step finished without errors.")}</p>
+        <div class="row">${where ? `<a class="btn primary" href="${base}/${where}">See it in the ${cap(where === "photos" ? "photo twins" : where)} tab →</a>` : ""}<a class="btn" href="${base}">Back to the run</a></div></div>`;
+    }
+  } else if (j.status === "done") {
+    result = `<div class="resultcard fade-in"><h2>Done.</h2><p class="muted" style="margin:6px 0 0">The result is in the log below.</p></div>`;
+    $("#jlogd").open = true;
+  }
+  setPart("jresult", result);
+  // The raw log, kept scrolled to the bottom while it grows.
+  const log = $("#jlog");
+  if (log) {
+    const atBottom = log.scrollTop + log.clientHeight >= log.scrollHeight - 24;
+    const html = j.lines.map((l) => (l.startsWith("$ ") ? `<span class="dim">${esc(l)}</span>` : esc(l))).join("\n") + (j.partial ? "\n" + esc(j.partial) : "") || '<span class="dim">Waiting for output…</span>';
+    if (S.jobView.cache.log !== html) { S.jobView.cache.log = html; log.innerHTML = html; if (atBottom) log.scrollTop = log.scrollHeight; }
+  }
+}
+
+// ------------------------------------------------------------------ settings
+function openSettings() {
+  const i = S.info; const k = i.keys;
+  const keyRow = (name, what) => `<tr><td><div style="font-weight:500">${what}</div><div class="mono tiny faint">${name}</div></td>
+    <td>${k[name] ? '<span class="badge solid">✓ Connected</span>' : '<span class="badge dashed">Not set</span>'}${i.key_in_env[name] ? '<div class="tiny faint" style="margin-top:4px">from the environment</div>' : ""}</td>
+    <td>${i.accounts ? '<span class="tiny muted">Set by the site owner</span>' : `<div class="row" style="flex-wrap:nowrap"><input class="input" type="password" id="key-${name}" placeholder="Paste key" autocomplete="off" style="width:190px;height:32px">
+    <button class="btn sm" onclick="saveKey('${name}')">Save</button>${k[name] && !i.key_in_env[name] ? `<button class="btn sm ghost" onclick="saveKey('${name}', true)">Remove</button>` : ""}</div>`}</td></tr>`;
+  openModal("Settings", `<div class="stack">
+    <div><h4 style="font-size:15px">Model providers</h4><p class="muted small" style="margin:4px 0 0">Only needed to evaluate models. Keys are saved to <code>.env</code> in the project folder, which git ignores, and are only sent to that provider.</p></div>
+    <div class="card" style="box-shadow:none"><table class="t">${keyRow("ANTHROPIC_API_KEY", "Anthropic · Claude")}${keyRow("OPENAI_API_KEY", "OpenAI · GPT")}${keyRow("CEREBRAS_API_KEY", "Cerebras · open-weight")}</table></div>
+    <div><h4 style="font-size:15px">Environment</h4></div>
+    <dl class="kv"><dt>Project folder</dt><dd class="mono">${esc(i.base)}</dd><dt>Python</dt><dd class="mono">${esc(i.python)}</dd>
+    <dt>OCR engine</dt><dd>${i.tesseract ? `<span class="mono">${esc(i.tesseract)}</span>` : '<span class="badge x">Not found</span> <span class="muted small">Install Tesseract to use the OCR steps</span>'}</dd>
+    <dt>Shortcuts</dt><dd class="row" style="gap:12px"><span><span class="kbd">Ctrl K</span> search</span><span><span class="kbd">N</span> new run</span><span><span class="kbd">J</span> jobs</span><span><span class="kbd">H</span> dashboard</span></dd>
+    <dt>Access</dt><dd>${i.accounts ? `Signed in as <b>${esc(i.user)}</b> · your runs are private to you <a class="btn sm" href="/logout" style="margin-left:8px">Sign out</a>` : i.auth ? `Password protected${i.public ? " · public mode" : ""} <a class="btn sm" href="/logout" style="margin-left:8px">Sign out</a>` : i.public ? "Public, no sign-in" : "Local only, no sign-in"}</dd></dl></div>`);
+}
+async function saveKey(name, remove) {
+  const value = remove ? "" : $(`#key-${name}`).value.trim();
+  if (!remove && !value) return toast("Paste a key first");
+  try { await api("/api/keys", { body: { name, value } }); S.info = await api("/api/info"); toast(remove ? "Key removed" : "Key saved to .env"); openSettings(); }
+  catch (e) { toast(e.message, 5000); }
+}
+
+// ------------------------------------------------------------------ routing
+function parseRoute() {
+  const parts = location.hash.replace(/^#\/?/, "").split("/").map(decodeURIComponent);
+  if (parts[0] === "run" && parts[1] && parts[2]) return { page: "run", run: { root: parts[1], name: parts[2] }, tab: parts[3] || "overview" };
+  if (parts[0] === "new") return { page: "new" };
+  if (parts[0] === "job" && /^\d+$/.test(parts[1] || "")) return { page: "job", id: +parts[1] };
+  return { page: "home" };
+}
+window.addEventListener("hashchange", render);
+async function render() {
+  const prev = S.route;
+  S.route = parseRoute();
+  $("#nl-home").classList.toggle("on", S.route.page === "home");
+  $("#nl-new").classList.toggle("on", S.route.page === "new");
+  if (!S.info) return;
+  const main = $("#main");
+  const sameRun = prev && prev.page === "run" && S.route.page === "run" && runKey(prev.run) === runKey(S.route.run);
+  if (!sameRun) window.scrollTo(0, 0);
+  if (S.route.page === "new") return renderNew(main);
+  if (S.route.page === "job") { pollJobs(); return renderJobPage(main); }
+  if (S.route.page === "run") return renderRun(main, sameRun, !sameRun || prev.tab !== S.route.tab);
+  return renderHome(main);
+}
+const foot = () => `<footer class="foot"><span>Kernle AI</span><span>·</span><span>Answers computed from scene data, never labelled</span><span class="spacer"></span><span><button class="link" onclick="openHelp()">Help &amp; glossary</button> · <span class="kbd">?</span> help · <span class="kbd">N</span> new run · <span class="kbd">J</span> jobs</span></footer>`;
+
+// ------------------------------------------------------------------ help, welcome, example
+function openHelp() {
+  const how = [
+    ["Draw the pictures and questions", "Pictures are drawn from random data, and each answer is computed from that same data, so it's exact. Automatic checks throw out anything unclear.", "Tasks, Rejected"],
+    ["Make it harder", "Contrast pairs change one detail so the answer flips. Photo twins re-shoot each picture like a phone camera.", "Tasks (Clean / Contrast / Photo switch), Photo twins"],
+    ["Double-check the text", "An independent text reader confirms every label in the pictures is legible.", "Overview"],
+    ["Test AI models (optional)", "Ask Claude, GPT or open models, with and without the picture, and see where they fail. Needs an API key.", "Models, Report"],
+  ];
+  openModal("Help: how Kernle AI works", `<div class="helpgrid">
+    <div class="stack" style="gap:22px">
+      <div><h4 style="font-size:15px">In one sentence</h4><p class="muted small" style="margin:6px 0 0">Kernle AI makes picture quizzes (charts, gauges, wiring diagrams, dot plots) where every answer is computed rather than guessed, so you can see exactly where AI vision models start to fail.</p></div>
+      <div><h4 style="font-size:15px;margin-bottom:10px">What happens in a run</h4><ol class="plan">${how.map(([t, d, w]) => `<li><div><b>${t}</b><span>${d}</span><div class="tiny" style="margin-top:4px">See it in: <b style="display:inline">${w}</b></div></div></li>`).join("")}</ol></div>
+      <div><h4 style="font-size:15px;margin-bottom:6px">Where to look</h4><div class="wheremap">
+        <div><b>Dashboard</b><span>Your runs and the ready-made samples. Start here.</span></div>
+        <div><b>New run</b><span>Pick a picture type, name it, press Start.</span></div>
+        <div><b>Progress page</b><span>Opens when you start a run and explains each step live, in plain words.</span></div>
+        <div><b>Jobs</b><span>Top right. Everything running now and before; click one to watch it.</span></div>
+        <div><b>Run → Overview</b><span>Counts, finished steps, and buttons for the steps left.</span></div>
+        <div><b>Run → Tasks</b><span>The questions themselves: zoom, switch versions, test yourself.</span></div>
+        <div><b>Run → Rejected</b><span>What the checks threw out, and why.</span></div>
+        <div><b>Run → Report</b><span>Everything about the run on one page.</span></div></div></div>
+    </div>
+    <div><h4 style="font-size:15px;margin-bottom:12px">What the words mean</h4><dl class="gloss">${GLOSSARY.map(([t, d]) => `<dt>${t}</dt><dd>${d}</dd>`).join("")}</dl>
+      <div class="row" style="margin-top:24px"><button class="btn primary" onclick="closeModal();go('#/new')">Create a run →</button><button class="btn" onclick="openWelcome()">Show the welcome again</button><button class="btn ghost" onclick="closeModal();openExample()">Open an example</button></div></div>
+  </div>`);
+}
+function openWelcome() {
+  setFlag("welcomed");
+  openModal("Welcome", `<div class="welcome"><div class="logo"><svg width="20" height="20" viewBox="0 0 16 16" fill="none"><path d="M4 2.5v11M4 8l6.5-5.5M6.3 6.2 12 13.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
+    <h2>Welcome to Kernle AI${S.info.user ? `, ${esc(S.info.user)}` : ""}</h2>
+    <p>Kernle AI makes picture quizzes (charts, gauges, wiring diagrams and dot plots) where every answer is computed, not guessed. Then it shows you exactly where AI models start to get them wrong.</p>
+    <div class="wsteps">
+      <div><span class="n">1</span><b>Create a run</b><span>Pick a picture type and how many questions, then press Start.</span></div>
+      <div><span class="n">2</span><b>Watch it build</b><span>A live page explains each step in plain words. Usually a minute or two.</span></div>
+      <div><span class="n">3</span><b>Explore the results</b><span>Browse the questions, answer them yourself, and see what was thrown out and why.</span></div></div>
+    <div class="row" style="justify-content:center"><button class="btn primary lg" onclick="closeModal();go('#/new')">Create my first run →</button><button class="btn lg" onclick="closeModal();openExample()">Show me an example first</button></div>
+    <p class="tiny muted" style="margin:16px 0 0">Generating questions is free. Reopen this guide any time from <b>Help</b> in the top bar.</p></div>`, "", 780);
+}
+// A ready-made sample, so people can see results before making their own.
+function openExample() {
+  const sample = S.runs.find((r) => r.root === "samples" && r.family === "instruments") || S.runs.find((r) => r.root === "samples") || S.runs[0];
+  if (sample) go(`${runHref(sample)}/tasks`); else go("#/new");
+}
+
+// ------------------------------------------------------------------ dashboard
+// A getting-started checklist until the person has tried the main things once.
+function guideCard(mine) {
+  if (flag("guideHidden")) return "";
+  const first = mine[0];
+  const href = first ? runHref(first) : null;
+  const steps = [
+    ["Create your first run", "Pick a picture type, give it a name and press Start. Takes a minute or two.", mine.length > 0, `<a class="btn sm primary" href="#/new">Create a run →</a>`],
+    ["Open your run", "See how many questions passed the checks and what each step did.", flag("opened"), href ? `<a class="btn sm" href="${href}">Open it →</a>` : ""],
+    ["Answer a question yourself", "In the Tasks tab, type an answer under any picture and press Check.", flag("answered"), href ? `<a class="btn sm" href="${href}/tasks">Go to Tasks →</a>` : ""],
+    ["Read the report", "Everything about the run on one page, ready to share.", flag("report"), href ? `<a class="btn sm" href="${href}/report">Open Report →</a>` : ""],
+  ];
+  const done = steps.filter((s) => s[2]).length;
+  return `<div class="card guide fade-in"><div class="gtop"><div><div class="eyebrow">Getting started</div><h3 style="font-size:18px;margin-top:4px">${done === 4 ? "✓ You've tried everything. You're all set." : "Your first few minutes with Kernle AI"}</h3></div>
+      <span class="spacer"></span><span class="small muted num">${done} of 4 done</span><div class="gbar"><i style="width:${done * 25}%"></i></div>
+      <button class="btn sm ghost" onclick="setFlag('guideHidden');renderHome($('#main'))">Hide</button></div>
+    <div class="gsteps">${steps.map(([t, d, ok, act], i) => `<div class="gstep ${ok ? "done" : ""}"><div class="gh"><span class="tick">${ok ? "✓" : i + 1}</span><span>${t}</span></div><p>${d}</p>${ok ? "" : act || '<span class="tiny faint">Do step 1 first</span>'}</div>`).join("")}</div></div>`;
+}
+function renderHome(main) {
+  const mine = S.runs.filter((r) => r.root === "out");
+  const tasks = S.runs.reduce((a, r) => a + (r.accepted || 0), 0);
+  const models = new Set(S.runs.flatMap((r) => r.models.map((m) => m.replace(/ \(.*\)$/, "")))).size;
+  main.innerHTML = `<div class="wrap fade-in">
+    <section class="hero">
+      <div class="eyebrow">${S.info.user ? `Welcome, ${esc(S.info.user)}` : "Vision model evaluation"}</div>
+      <h1>Find exactly where vision models <em>break.</em></h1>
+      <p class="lead">Kernle AI makes picture quizzes (charts, gauges, wiring diagrams and dot plots) where every answer is computed from the data behind the picture, never guessed. Then it shows where AI models start to get them wrong.</p>
+      <div class="row"><button class="btn primary lg" onclick="go('#/new')">Create a run →</button><button class="btn lg" onclick="openExample()">See an example</button><button class="btn lg ghost" onclick="openHelp()">How it works</button></div>
+      <div class="statrow">
+        <div><div class="v">${fmt(mine.length)}</div><div class="l">Your runs${hint("Runs you created. They are private to your account.")}</div></div>
+        <div><div class="v">${fmt(tasks)}</div><div class="l">Verified questions${hint("Questions that passed every automatic check, across all runs you can open, samples included.")}</div></div>
+        <div><div class="v">${fmt(models)}</div><div class="l">AI models tested${hint("Different AI models that have answered questions in these runs.")}</div></div>
+        <div><div class="v">${S.info.tesseract ? "Ready" : "Missing"}</div><div class="l">Text checker${hint("Tesseract OCR, the independent reader that checks the text in every picture is legible.")}</div></div>
+      </div>
+    </section>
+    ${S.info.tesseract ? "" : `<div class="callout" style="margin-top:20px"><span class="i">!</span><span>Tesseract wasn't found, so the OCR read-back steps will fail. Everything else works.</span></div>`}
+    ${guideCard(mine)}
+    <div class="section-h" id="runs-h"><div><div class="eyebrow">Workspace</div><h2>Runs</h2><p class="small muted" style="margin:4px 0 0">Your runs are private to you. <b style="font-weight:600;color:var(--ink)">Samples</b> are ready-made runs anyone can explore.</p></div><span class="spacer"></span>
+      <div class="seg" id="seg">${[["all", "All"], ["out", "Yours"], ["samples", "Samples"]].map(([k, l]) => `<button class="${S.runFilter === k ? "on" : ""}" onclick="setRunFilter('${k}')">${l}</button>`).join("")}</div>
+      <input class="input" style="width:220px" placeholder="Filter runs" value="${esc(S.runQuery)}" oninput="S.runQuery=this.value;renderRunGrid()"></div>
+    <div class="runs" id="runGrid"></div>
+    <div class="section-h"><div><div class="eyebrow">Pipeline</div><h2>How a run works</h2><p class="small muted" style="margin:4px 0 0">Four steps, in order. The progress page walks you through them live.</p></div><span class="spacer"></span><button class="btn sm" onclick="openHelp()">Help &amp; glossary</button></div>
+    <div class="how">
+      ${[["01", "Draw pictures and questions", "Pictures are drawn from random data and each answer is computed from that data, so it's exact. Automatic checks throw out anything unclear or unreadable.", "Tasks · Rejected"],
+         ["02", "Make it harder", "Contrast pairs change one detail so the answer flips. Photo twins re-shoot each picture like a phone camera, with the same answer.", "Tasks (Contrast / Photo switch)"],
+         ["03", "Double-check the text", "An independent text reader (Tesseract) reads every label the questions depend on, proving the text is legible.", "Overview"],
+         ["04", "Test AI models", "Optional. Ask Claude, GPT or open models with and without the picture, and see where they fail. Needs an API key.", "Models · Report"]]
+        .map(([n, t, d, w]) => `<div><div class="n">${n}</div><h4>${t}</h4><p>${d}</p><div class="where">See it in: <b>${w}</b></div></div>`).join("")}
+    </div>
+    ${foot()}
+  </div>`;
+  renderRunGrid();
+}
+function setRunFilter(k) { S.runFilter = k; document.querySelectorAll("#seg button").forEach((b, i) => b.classList.toggle("on", ["all", "out", "samples"][i] === k)); renderRunGrid(); }
+function renderRunGrid() {
+  const grid = $("#runGrid"); if (!grid) return;
+  const q = S.runQuery.trim().toLowerCase();
+  const rows = S.runs.filter((r) => (S.runFilter === "all" || r.root === S.runFilter) && (!q || `${runTitle(r)} ${r.name} ${r.family}`.toLowerCase().includes(q)));
+  const cards = rows.map((r) => {
+    const done = STEP_KEYS.filter((k) => r.steps[k]).length;
+    const live = r.busy && jobFor(r);
+    return `<a class="card runcard" href="${live ? jobHref(live) : runHref(r)}" title="${live ? "A job is working on this run: click to watch it" : "Open this run"}">
+      <div class="row" style="flex-wrap:nowrap"><span class="glyph">${GLYPH[r.family] || "··"}</span><div style="min-width:0;flex:1"><div class="name">${esc(runTitle(r))}</div><div class="tiny muted">${esc(r.family)} · seed ${esc(r.seed)}</div></div>
+        ${r.busy ? '<span class="badge"><span class="spin" style="width:10px;height:10px"></span> Running</span>' : r.root === "out" ? '<span class="badge">Yours</span>' : '<span class="badge soft">Sample</span>'}</div>
+      <div class="row" style="gap:22px"><div><div style="font-size:22px;font-weight:600;letter-spacing:-.03em" class="num">${fmt(r.accepted)}</div><div class="tiny muted">tasks</div></div>
+        <div><div style="font-size:22px;font-weight:600;letter-spacing:-.03em" class="num">${r.models.length}</div><div class="tiny muted">models</div></div></div>
+      <div><div class="segs" title="generate · pairs · photos · OCR · OCR on photos · models · audit">${STEP_KEYS.map((k) => `<i class="${r.steps[k] ? "on" : ""}"></i>`).join("")}</div>
+        <div class="row tiny muted" style="margin-top:8px"><span>${done} of 7 steps</span><span class="spacer"></span><span>${r.root === "out" ? ago(r.modified) : "committed"}</span></div></div>
+    </a>`;
+  });
+  if (S.runFilter !== "samples" && !q) cards.unshift(`<a class="card runcard newcard" href="#/new"><div><div class="plus">+</div><div style="font-weight:500">${S.runs.some((r) => r.root === "out") ? "New run" : "Create your first run"}</div><div class="tiny">Pick a picture type and press Start</div></div></a>`);
+  if (S.runFilter === "out" && !rows.length && !q) cards.push(`<div class="empty" style="grid-column:span 2;padding:40px 20px"><h3>You haven't made a run yet</h3>Your runs appear here. While you wait, <button class="link" onclick="openExample()">explore a sample</button>.</div>`);
+  grid.innerHTML = cards.join("") || `<div class="empty" style="grid-column:1/-1"><h3>No runs match</h3>Try another filter.</div>`;
+}
+
+// ------------------------------------------------------------------ new run
+function renderNew(main) {
+  const i = S.info;
+  S.newRun = S.newRun || { family: "instruments", mode: "pipeline" };
+  main.innerHTML = `<div class="wrap fade-in">
+    <div class="crumbs"><a href="#/">Dashboard</a><span>/</span><span>New run</span></div>
+    <h1 style="font-size:32px;letter-spacing:-.04em">Create a run</h1>
+    <p class="muted" style="margin:6px 0 30px">Three quick choices, then press <b style="color:var(--ink)">Start</b>. Generating questions is free: nothing on this page calls a paid AI model.</p>
+    <div class="newgrid">
+      <div class="stack" style="gap:30px">
+        <section><div class="stepper-h"><span class="n">1</span><h3>What kind of pictures?</h3></div>
+          <div class="fams">${i.families.map((f) => `<button class="fam ${S.newRun.family === f ? "on" : ""}" data-f="${f}" onclick="pickFamily('${f}')"><span class="glyph">${GLYPH[f] || "··"}</span><div><b>${cap(f)}</b><span>${FAMILY[f] || ""}</span>${EXAMPLE[f] ? `<span class="ex">e.g. “${esc(EXAMPLE[f])}”</span>` : ""}</div></button>`).join("")}</div></section>
+        <section><div class="stepper-h"><span class="n">2</span><h3>Name it and choose the size</h3></div>
+          <div class="card pad stack">
+            <label class="field runname"><span>Run name</span><input class="input" id="nf-name" maxlength="80" placeholder="" oninput="syncNew()" autocomplete="off"><span class="tiny muted" id="nf-name-hint">Any name you like. It is shown on the dashboard.</span></label>
+            <div class="params">
+              <label class="field"><span>Number of questions${hint("How many questions to keep after the checks. 20–60 is quick; more takes longer.")}</span><input class="input" id="nf-n" type="number" min="1" max="5000" value="60" oninput="syncNew()"><span class="help-text">20–60 is quick.</span></label>
+              <div class="field"><span>Seed${hint("A number that decides the random pictures. The same seed always gives the same questions; a new number gives a new set.")}</span><div class="seedrow"><input class="input" id="nf-seed" type="number" min="0" value="42" oninput="syncNew()" aria-label="Seed"><button class="btn" type="button" title="Pick a random seed" onclick="$('#nf-seed').value=Math.floor(Math.random()*100000);syncNew()">Shuffle</button></div><span class="help-text">Same seed = same questions.</span></div>
+              <label class="field"><span>Difficulty${hint("Optional settings. “Defaults” is a good start; the “-hard” versions make busier, harder pictures.")}</span><select class="input" id="nf-config" onchange="syncNew()">${configOptions(S.newRun.family)}</select><span class="help-text">“Defaults” is a good start.</span></label>
+            </div>
+            <label class="check small"><input type="checkbox" id="nf-over" onchange="syncNew()"> Replace my run if one with this name already exists</label>
+          </div></section>
+        <section><div class="stepper-h"><span class="n">3</span><h3>How much should it do?</h3></div>
+          <div class="modes">
+            <div class="mode ${S.newRun.mode === "pipeline" ? "on" : ""}" onclick="pickMode('pipeline')"><span class="radio"></span><div><b>Everything (recommended)</b><div class="small muted">The questions, plus harder versions (contrast pairs and photo twins)${i.tesseract ? " and the independent text check" : ""}. Gives you the complete picture.</div></div></div>
+            <div class="mode ${S.newRun.mode === "generate" ? "on" : ""}" onclick="pickMode('generate')"><span class="radio"></span><div><b>Just the questions</b><div class="small muted">Fastest. You can add the other steps later from the run page with one click each.</div></div></div>
+          </div></section>
+      </div>
+      <aside class="summary card pad stack">
+        <div class="eyebrow">What happens when you press Start</div>
+        <ol class="plan" id="nf-plan"></ol>
+        <div class="estimate" id="nf-est"></div>
+        <dl class="kv" id="nf-sum"></dl>
+        <div id="nf-warn"></div>
+        <button class="btn primary lg" id="nf-go" onclick="startNew()" style="width:100%">Start run →</button>
+        <div class="tiny muted" style="text-align:center">Next you'll see a live progress page that explains each step. You can leave at any time; the run keeps going.</div>
+        <details class="tech"><summary>Exact commands (for developers)</summary><div class="cmd" id="nf-cmd"></div></details>
+      </aside>
+    </div>${foot()}</div>`;
+  syncNew();
+}
+// Configs are per family (charts.yaml, charts-hard.yaml, …): only offer the ones written for this family.
+const configOptions = (f) => `<option value="">Defaults</option>` + S.info.configs.filter((c) => c.startsWith(`${f}.`) || c.startsWith(`${f}-`)).map((c) => `<option>${c}</option>`).join("");
+function pickFamily(f) { S.newRun.family = f; document.querySelectorAll(".fam").forEach((b) => b.classList.toggle("on", b.dataset.f === f)); $("#nf-config").innerHTML = configOptions(f); syncNew(); }
+function pickMode(m) { S.newRun.mode = m; document.querySelectorAll(".mode").forEach((b, i) => b.classList.toggle("on", ["pipeline", "generate"][i] === m)); syncNew(); }
+function newOptions() {
+  const f = S.newRun.family, seed = $("#nf-seed").value || "42", title = $("#nf-name").value.trim();
+  return { family: f, n: +$("#nf-n").value, seed: +seed, config: $("#nf-config").value || null, name: title || `${f}-seed${seed}`, folder: runSlug(title) || `${f}-seed${seed}`,
+    overwrite: $("#nf-over").checked, ocr: !!S.info.tesseract };
+}
+function syncNew() {
+  const o = newOptions();
+  $("#nf-name").placeholder = `e.g. ${o.family[0].toUpperCase() + o.family.slice(1)} demo (default ${o.family}-seed${o.seed})`;
+  const target = `out/${o.folder}`;
+  const typed = $("#nf-name").value.trim();
+  $("#nf-name-hint").textContent = typed && !runSlug(typed) ? "Use at least one letter or digit." : typed && runSlug(typed) !== typed ? `Shown as typed; saved in ${target}.` : "Any name you like. It is shown on the dashboard.";
+  const steps = [`vtf generate --family ${o.family} --n ${o.n} --seed ${o.seed}${o.config ? ` --config configs/${o.config}` : ""} --out ${target}`];
+  if (S.newRun.mode === "pipeline") { steps.push(`vtf pairs ${target}`, `vtf photos ${target}`); if (o.ocr) steps.push(`vtf ocr ${target}`, `vtf ocr ${target} --photos`); }
+  $("#nf-cmd").innerHTML = steps.map((s) => `<span class="p">$ </span>${esc(s)}`).join("\n");
+  // The plan in plain words, one line per step, and a rough time.
+  const short = {
+    generate: `Draw ${fmt(o.n)} ${o.family} pictures, write a question for each and compute the exact answer. Unclear ones are thrown out automatically.`,
+    pairs: "Make a contrast twin of each: one detail changed so the answer flips.",
+    photos: "Make a photo twin of each: the same picture as a phone photo.",
+    ocr: "Check that the text in every picture is legible.",
+    ocr_photos: "Do the same text check on the photos.",
+  };
+  $("#nf-plan").innerHTML = steps.map((s) => { const k = stepKey(s); return `<li><div><b>${esc(stepInfo(s).name)}</b><span>${esc(short[k] || "")}</span></div></li>`; }).join("");
+  const per = { generate: 0.3, pairs: 0.15, photos: 0.3, ocr: 0.7, ocr_photos: 0.7 };
+  const secs = steps.reduce((a, s) => a + 6 + o.n * (per[stepKey(s)] || 0.3), 0);
+  const lo = Math.max(1, Math.round((secs * 0.7) / 60)), hi = Math.max(lo + 1, Math.ceil((secs * 1.6) / 60));
+  $("#nf-est").innerHTML = `<span style="font-size:16px">⏱</span><div><b>${secs * 1.6 < 60 ? "Under a minute" : `About ${lo}–${hi} minutes`}</b><div class="tiny muted">Estimated for ${fmt(o.n)} questions${steps.length > 1 ? `, ${steps.length} steps` : ""}.</div></div>`;
+  $("#nf-sum").innerHTML = `<dt>Name</dt><dd><b>${esc(o.name)}</b></dd><dt>Pictures</dt><dd>${esc(cap(o.family))}</dd><dt>Difficulty</dt><dd>${esc(o.config || "Defaults")}</dd><dt>Seed</dt><dd class="num">${esc(o.seed)}</dd>`;
+  const exists = S.runs.some((r) => r.root === "out" && r.name === o.folder);
+  $("#nf-warn").innerHTML = exists && !o.overwrite ? `<div class="callout"><span class="i">!</span><span>You already have a run called “${esc(o.name)}”. Give this one another name, or tick “Replace my run” to overwrite it.</span></div>` : exists ? `<div class="callout"><span class="i">!</span><span>Your existing run “${esc(o.name)}” will be replaced.</span></div>` : "";
+  $("#nf-go").disabled = (exists && !o.overwrite) || (typed && !runSlug(typed)) || !(o.n >= 1);
+}
+async function startNew() {
+  const btn = $("#nf-go"); btn.disabled = true; btn.innerHTML = `<span class="spin"></span> Starting…`;
+  try { const { folder, ...options } = newOptions(); options.name = $("#nf-name").value.trim(); await submitJob({ command: S.newRun.mode, options }, { view: "page" }); } catch (e) {} finally { if ($("#nf-go")) { btn.disabled = false; btn.innerHTML = "Start run →"; } }
+}
+
+// ------------------------------------------------------------------ run page
+function refreshRunView() { if (S.route && S.route.page === "run") renderRun($("#main"), true); }
+async function renderRun(main, soft, tabChanged = false) {
+  const { run, tab } = S.route;
+  if (!soft || !$("#runbody")) main.innerHTML = `<div class="wrap"><div class="skeleton" style="height:90px"></div><div class="skeleton" style="height:120px;margin-top:30px"></div></div>`;
+  let ov;
+  try { ov = await api(`/api/runs/${run.root}/${encodeURIComponent(run.name)}`); }
+  catch (e) {
+    const building = jobFor(run);
+    main.innerHTML = building
+      ? `<div class="wrap"><div class="empty"><h3>This run is still being built</h3>Its first step hasn't finished yet, so there's nothing to show here so far.<br><br><a class="btn primary" href="${jobHref(building)}">Watch the progress →</a></div></div>`
+      : `<div class="wrap"><div class="empty"><h3>Run not found</h3>It may have been deleted, or it belongs to another account.<br><br><a class="btn" href="#/">Back to dashboard</a></div></div>`;
+    return;
+  }
+  S.overview = ov;
+  if (ov.writable) setFlag("opened");
+  if (tab === "report" && ov.steps.report) setFlag("report");
+  const s = ov.summary || {};
+  const base = runHref(run);
+  const busy = S.runs.find((r) => r.root === ov.root && r.name === ov.name)?.busy;
+  const tabs = [["overview", "Overview"], ["tasks", "Tasks", s.accepted], ["rejected", "Rejected", (s.candidates || 0) - (s.accepted || 0)], ["photos", "Photo twins", ov.photos?.photos], ["models", "Models", Object.keys(ov.models).length || null], ["audit", "Audit"], ["report", "Report"]];
+  const head = `<div id="runlive"></div><div class="crumbs"><a href="#/">Dashboard</a><span>/</span><span>${ov.writable ? "Your runs" : "Samples"}</span><span>/</span><span style="color:var(--ink)">${esc(ov.title || run.name)}</span></div>
+    <div class="runhead"><span class="glyph" style="width:46px;height:46px;font-size:13px">${GLYPH[s.family] || "··"}</span>
+      <div style="flex:1;min-width:240px"><div class="row" style="gap:10px"><h1>${esc(ov.title || run.name)}</h1>${ov.writable ? '<span class="badge">Yours</span>' : '<span class="badge soft">Sample · read-only</span>'}${busy ? '<span class="badge"><span class="spin" style="width:10px;height:10px"></span> Job running</span>' : ""}</div>
+        <div class="muted small" style="margin-top:4px">${esc(s.family)} · seed <span class="mono">${esc(s.seed)}</span> · ${fmt(s.accepted)} tasks from ${fmt(s.candidates)} candidates · <span class="mono">${esc(run.root)}/${esc(run.name)}</span></div></div>
+      <div class="row">${ov.steps.report ? `<a class="btn" href="${fileUrl(run.root, run.name, "report.html")}" target="_blank">Open report ↗</a>` : ""}${ov.writable ? `<button class="btn danger" onclick="deleteRun()">Delete</button>` : ""}</div></div>
+    <nav class="tabs">${tabs.map(([k, l, c]) => `<a href="${base}/${k}" class="${tab === k ? "on" : ""}" title="${esc(TAB_HELP[k] || "")}">${l}${c ? `<span class="ct">${fmt(c)}</span>` : ""}</a>`).join("")}</nav>
+    ${TAB_HELP[tab] ? `<div class="tabhelp"><span class="i">i</span><span>${esc(TAB_HELP[tab])}</span></div>` : ""}`;
+  if (!soft || !$("#runbody")) main.innerHTML = `<div class="wrap fade-in"><div id="runhead">${head}</div><div id="runbody"></div>${foot()}</div>`;
+  else $("#runhead").innerHTML = head;
+  updateLiveBar();
+  const body = $("#runbody");
+  const fresh = !soft || tabChanged;
+  if (tab === "overview") renderOverview(body, ov, busy);
+  else if (tab === "tasks" || tab === "rejected" || tab === "photos") { if (fresh || !$("#t-grid")) loadTasks(tab, true); }
+  else if (tab === "models") renderModels(body, ov);
+  else if (tab === "audit") renderAudit(body, ov);
+  else if (tab === "report") {
+    if (fresh || !$("iframe.report")) body.innerHTML = ov.steps.report ? `<iframe class="report" src="${fileUrl(run.root, run.name, "report.html")}"></iframe>` : `<div class="empty"><h3>No report yet</h3>Generate the run first.</div>`;
+    else $("iframe.report").contentWindow.location.reload();
+  }
+}
+async function deleteRun() {
+  const { run } = S.route;
+  if (!confirm(`Delete out/${run.name} and everything in it? This can't be undone.`)) return;
+  try { await api(`/api/runs/${run.root}/${encodeURIComponent(run.name)}/delete`, { body: {} }); toast("Run deleted"); await loadRuns(); go("#/"); }
+  catch (e) { toast(e.message, 5000); }
+}
+const runRef = () => ({ root: S.route.run.root, name: S.route.run.name });
+const val = (id) => $(id).value;
+
+function renderOverview(body, ov, busy) {
+  const s = ov.summary || {}; const st = ov.steps; const w = ov.writable; const tess = !!S.info.tesseract;
+  const keyOk = S.info.keys.ANTHROPIC_API_KEY || S.info.keys.OPENAI_API_KEY || S.info.keys.CEREBRAS_API_KEY;
+  const dis = !w || busy ? "disabled" : "";
+  let n = 0;
+  const step = (done, title, desc, result, acts) => `<div class="tl ${done ? "done" : ""}"><div class="dotn">${done ? "✓" : String(++n).padStart(2, "0")}</div>
+    <div><h4>${title}</h4><p>${desc}</p>${result ? `<div class="res">${result}</div>` : ""}${acts ? `<div class="acts">${acts}</div>` : ""}</div></div>`;
+  const stepN = (done, ...a) => { if (done) n++; return step(done, ...a); };
+  const ocrR = (o) => (o ? `${fmt(o.read_back)} of ${fmt(o.labels)} labels read back · ${fmt(o.tasks_fully_read_back)} of ${fmt(o.tasks)} tasks fully read` : "");
+  const reasons = Object.entries(s.rejection_reasons || {}).sort((a, b) => b[1] - a[1]);
+  const ocrRate = ov.ocr && ov.ocr.labels ? ov.ocr.read_back / ov.ocr.labels : null;
+  const kpi = (l, v, sub, frac, tip) => `<div><div class="l">${l}${tip ? hint(tip) : ""}</div><div class="v">${v}</div><div class="s">${sub}</div>${frac != null ? `<div class="meter"><i style="width:${Math.round(frac * 100)}%"></i></div>` : ""}</div>`;
+  const base = runHref(ov);
+  // The first step not done yet, offered as the obvious next thing to do.
+  const nextStep = !w || busy ? null
+    : !st.pairs ? ["Make contrast pairs", "Copy each picture with one detail changed so the answer flips. Catches models that guess.", `submitJob({command:'pairs',run:runRef(),options:{share:1}})`]
+    : !st.photos ? ["Make photo twins", "Re-shoot each picture like a phone camera would, same answer. Tests robustness.", `submitJob({command:'photos',run:runRef(),options:{share:1}})`]
+    : tess && !st.ocr ? ["Double-check the text", "An independent reader checks every label in the pictures is legible.", `submitJob({command:'ocr',run:runRef(),options:{}})`]
+    : tess && !st.ocr_photos ? ["Double-check the text on the photos", "The same text check, on the phone-photo versions.", `submitJob({command:'ocr',run:runRef(),options:{photos:true}})`]
+    : null;
+  body.innerHTML = `<div class="stack fade-in" style="gap:24px">
+    ${!w ? `<div class="callout"><span class="i">i</span><span>This is a ready-made sample: you can look at everything but not change it. To run the steps yourself, <a href="#/new">create your own run</a>. The same picture type and seed reproduce these questions exactly.</span></div>` : ""}
+    <div class="card pad"><div class="row"><h3 style="font-size:16px">What you can do with this run</h3></div>
+      <div class="nexts" style="margin-top:14px">
+        <a href="${base}/tasks"><b>Browse the ${fmt(s.accepted)} questions</b><span>See each picture and its question, switch versions, and test yourself.</span><span class="arrow">Open Tasks →</span></a>
+        ${(s.candidates || 0) > (s.accepted || 0) ? `<a href="${base}/rejected"><b>See why ${fmt(s.candidates - s.accepted)} ${s.candidates - s.accepted === 1 ? "was" : "were"} thrown out</b><span>Every rejected candidate, with the check it failed.</span><span class="arrow">Open Rejected →</span></a>`
+          : ov.photos ? `<a href="${base}/photos"><b>Compare the photo twins</b><span>Nothing was thrown out. See each picture as a phone photo, same question and answer.</span><span class="arrow">Open Photo twins →</span></a>`
+          : `<a href="${base}/rejected"><b>Nothing was thrown out</b><span>Every candidate passed the automatic checks.</span><span class="arrow">Open Rejected →</span></a>`}
+        <a href="${base}/report"><b>Read the report</b><span>Everything about this run on one page, ready to share.</span><span class="arrow">Open Report →</span></a></div>
+      ${nextStep ? `<div class="callout" style="margin-top:14px;align-items:center"><span class="i">→</span><span style="flex:1"><b>Suggested next step: ${nextStep[0]}.</b> ${nextStep[1]}</span><button class="btn sm primary" onclick="${nextStep[2]}">Run it</button></div>`
+        : w && !busy && !st.models ? `<div class="callout" style="margin-top:14px;align-items:center"><span class="i">✓</span><span style="flex:1"><b>All the free steps are done.</b> Optionally, test AI models on these questions (needs an API key, billed by the provider).</span><a class="btn sm" href="${base}/models">Models →</a></div>` : ""}</div>
+    <div class="kpis">
+      ${kpi("Questions made", fmt(s.accepted), `of ${fmt(s.candidates)} tried · ${s.elapsed_seconds ?? "–"}s`, s.candidates ? s.accepted / s.candidates : null, "Questions that passed every automatic check, out of all the candidates tried.")}
+      ${kpi("Contrast pairs", fmt(ov.pairs?.pairs), ov.pairs ? `of ${fmt(ov.pairs.tasks)} questions` : "Not made yet", ov.pairs ? ov.pairs.pairs / ov.pairs.tasks : null, "Copies of a picture with one detail changed so the answer flips.")}
+      ${kpi("Photo twins", fmt(ov.photos?.photos), ov.photos ? `of ${fmt(ov.photos.tasks)} questions` : "Not made yet", ov.photos ? ov.photos.photos / ov.photos.tasks : null, "Phone-photo versions of each picture, with the same answer.")}
+      ${kpi("Text readable", ocrRate != null ? pct(ov.ocr.read_back, ov.ocr.labels) : "–", ov.ocr ? `clean pictures${ov.ocr_photos ? ` · ${pct(ov.ocr_photos.read_back, ov.ocr_photos.labels)} on photos` : ""}` : "Not checked yet", ocrRate, "Share of the labels the questions rely on that an independent text reader (OCR) could read back.")}
+    </div>
+    <div class="grid2">
+      <div class="card pad"><div class="row" style="margin-bottom:20px"><h3 style="font-size:16px">Steps</h3><span class="spacer"></span><span class="tiny muted">${STEP_KEYS.filter((k) => st[k]).length} of 7 done · each step has a button to run or re-run it</span></div>
+        <div class="timeline">
+        ${stepN(st.generate, "Draw pictures and questions", "Pictures drawn from the seed, a question written for each, the answer computed from the data, then checked automatically.", s.accepted != null ? `${fmt(s.accepted)} accepted · ${fmt((s.candidates || 0) - (s.accepted || 0))} rejected` : "")}
+        ${stepN(st.pairs, "Contrast pairs", "The same question on a copy with one thing edited so the answer changes.",
+          ov.pairs ? `${fmt(ov.pairs.pairs)} pairs${ov.pairs.median_edit ? ` · median edit ${Math.round(ov.pairs.median_edit * 100)}% of the scale` : ""}` : "",
+          `<label class="row tiny muted" style="gap:6px">Share <input class="input" id="o-pshare" type="number" step="0.1" min="0" max="1" value="1"></label><button class="btn sm ${st.pairs ? "" : "primary"}" ${dis} onclick="submitJob({command:'pairs',run:runRef(),options:{share:+val('#o-pshare')}})">${st.pairs ? "Re-run" : "Run step"}</button>`)}
+        ${stepN(st.photos, "Photo twins", "Each image re-shot as a phone photo: angle, glare, blur, noise and JPEG. Same answer.",
+          ov.photos ? `${fmt(ov.photos.photos)} photos${Object.keys(ov.photos.skipped || {}).length ? ` · ${Object.values(ov.photos.skipped).reduce((a, b) => a + b, 0)} skipped` : ""}` : "",
+          `<label class="row tiny muted" style="gap:6px">Share <input class="input" id="o-hshare" type="number" step="0.1" min="0" max="1" value="1"></label><button class="btn sm ${st.photos ? "" : "primary"}" ${dis} onclick="submitJob({command:'photos',run:runRef(),options:{share:+val('#o-hshare')}})">${st.photos ? "Re-run" : "Run step"}</button>`)}
+        ${stepN(st.ocr, "Double-check the text · clean pictures", "An independent text reader (Tesseract OCR) reads every label the questions depend on.", ocrR(ov.ocr),
+          `<button class="btn sm ${st.ocr ? "" : "primary"}" ${dis || (tess ? "" : "disabled")} onclick="submitJob({command:'ocr',run:runRef(),options:{}})">${st.ocr ? "Re-run" : "Run step"}</button>${tess ? "" : '<span class="badge x">Tesseract missing</span>'}`)}
+        ${stepN(st.ocr_photos, "Double-check the text · photos", "The same labels, read from the photo twins.", ocrR(ov.ocr_photos),
+          `<button class="btn sm ${st.ocr_photos ? "" : "primary"}" ${dis || (tess && st.photos ? "" : "disabled")} onclick="submitJob({command:'ocr',run:runRef(),options:{photos:true}})">${st.ocr_photos ? "Re-run" : "Run step"}</button>${st.photos ? "" : '<span class="tiny faint">Needs photo twins</span>'}`)}
+        ${stepN(st.models, "Test AI models (optional)", "Each sampled question asked with the picture, without it, on its contrast twin and on its photo. Needs an API key.",
+          Object.keys(ov.models).length ? Object.entries(ov.models).map(([m, r]) => `${esc(m.replace(/ \(.*\)$/, ""))} ${r.with_image ? pct(r.with_image.correct, r.with_image.of) : "–"}`).join(" · ") : "",
+          `<a class="btn sm" href="${runHref(ov)}/models">${w ? "Configure →" : "View results →"}</a>${keyOk || !w ? "" : '<span class="tiny faint">Needs an API key</span>'}`)}
+        ${stepN(st.audit_results, "Human check (optional)", "A person answers a blind sample, then judges each reference answer.",
+          ov.audit?.random?.audited ? `${ov.audit.random.valid} of ${ov.audit.random.audited} reference answers judged valid` : st.audit ? "Audit page built · results not imported yet" : "",
+          `<a class="btn sm" href="${runHref(ov)}/audit">Open audit →</a>`)}
+        </div>
+        <div class="row" style="margin-top:22px;padding-top:18px;border-top:1px solid var(--line)"><span class="small muted">Report rebuilt after every step</span><span class="spacer"></span>
+          ${st.report ? `<a class="btn sm" href="${fileUrl(ov.root, ov.name, "report.html")}" target="_blank">Open ↗</a>` : ""}<button class="btn sm ghost" ${dis} onclick="submitJob({command:'report',run:runRef()})">Rebuild</button></div>
+      </div>
+      <div class="stack" style="gap:20px">
+        <div class="card pad"><h3 style="font-size:15px">Rejected candidates</h3><p class="small muted" style="margin:2px 0 12px">Why the checks threw tasks out</p>
+          ${reasons.length ? `<div class="bars">${reasons.map(([k, v]) => `<div class="b"><span>${esc(k)}</span><div class="meter"><i style="width:${(100 * v) / reasons[0][1]}%"></i></div><span class="r num" style="text-align:right">${fmt(v)}</span></div>`).join("")}</div>` : `<div class="small muted">None: every candidate passed every check.</div>`}</div>
+        <div class="card pad"><h3 style="font-size:15px">Coverage by template</h3><p class="small muted" style="margin:2px 0 12px">Accepted tasks per question type</p>${coverageBars(s.coverage)}</div>
+        ${ov.ocr && ov.ocr.misses?.length ? `<div class="card"><div class="pad" style="padding-bottom:6px"><h3 style="font-size:15px">OCR misses</h3><p class="small muted" style="margin:2px 0 0">First ${ov.ocr.misses.length} labels Tesseract couldn't read back</p></div>
+          <table class="t"><tr><th>Element</th><th>Expected</th><th>Read</th></tr>${ov.ocr.misses.map((m) => `<tr><td class="tiny"><span class="mono">${esc(m.image.split("/").pop())}</span><br><span class="faint">${esc(m.element)}</span></td><td class="mono">${esc(m.expected)}</td><td class="mono faint">${esc(m.got) || "∅"}</td></tr>`).join("")}</table></div>` : ""}
+        <div class="card pad"><h3 style="font-size:15px">Reproducibility</h3><p class="small muted" style="margin:2px 0 12px">Check this run holds the same tasks as another one.</p>
+          <div class="row" style="flex-wrap:nowrap"><select class="input" id="o-cmp">${S.runs.filter((r) => runKey(r) !== `${ov.root}/${ov.name}`).map((r) => `<option value="${runKey(r)}">${esc(runKey(r))}</option>`).join("")}</select>
+          <button class="btn" onclick="compareWith()">Compare</button></div></div>
+      </div>
+    </div></div>`;
+}
+function coverageBars(cov) {
+  if (!cov) return `<div class="small muted">–</div>`;
+  const rows = Object.entries(cov.template || {}).filter(([, v]) => typeof v === "number").sort((a, b) => b[1] - a[1]);
+  if (!rows.length) return `<div class="small muted">–</div>`;
+  const max = rows[0][1];
+  return `<div class="bars">${rows.map(([k, v]) => `<div class="b"><span class="mono tiny">${esc(k)}</span><div class="meter"><i style="width:${(100 * v) / max}%"></i></div><span class="num small" style="text-align:right">${v}</span></div>`).join("")}</div>`;
+}
+function compareWith() {
+  const [root, ...rest] = val("#o-cmp").split("/");
+  submitJob({ command: "compare", run: runRef(), options: { other: { root, name: rest.join("/") } } }, { view: "page" });
+}
+
+// ------------------------------------------------------------------ tasks
+async function loadTasks(view, reset) {
+  const body = $("#runbody");
+  const key = `${runKey(S.route.run)}:${view}`;
+  const st = (S.taskState[key] ||= { offset: 0, template: "", q: "", filter: "" });
+  if (reset || !$("#t-grid")) {
+    body.innerHTML = `${view === "rejected" ? `<div class="callout" style="margin-bottom:18px"><span class="i">i</span><span>Candidates the checks threw out, with the reason. They never reach <span class="mono">tasks.jsonl</span>.</span></div>` : ""}
+      <div class="toolbar">
+        <select class="input" id="t-template" onchange="taskFilter()" style="min-width:200px"><option value="">All templates</option></select>
+        <input class="input" id="t-q" placeholder="Search questions or ids" style="width:260px" value="${esc(st.q)}" onkeydown="if(event.key==='Enter')taskFilter()">
+        ${view === "tasks" ? `<select class="input" id="t-filter" onchange="taskFilter()"><option value="">All tasks</option><option value="model_wrong" ${st.filter ? "selected" : ""}>A model got it wrong</option></select>` : ""}
+        <button class="btn" onclick="taskFilter()">Apply</button><span class="spacer"></span><span class="small muted num" id="t-count"></span></div>
+      <div id="t-grid"></div>`;
+  }
+  const q = new URLSearchParams({ view, offset: st.offset, limit: 24, template: st.template, q: st.q, filter: st.filter });
+  const grid = $("#t-grid");
+  grid.innerHTML = `<div class="tasks">${Array.from({ length: 6 }, () => `<div class="skeleton" style="height:430px"></div>`).join("")}</div>`;
+  let data;
+  try { data = await api(`/api/runs/${S.route.run.root}/${encodeURIComponent(S.route.run.name)}/tasks?${q}`); }
+  catch (e) { grid.innerHTML = `<div class="empty"><h3>${view === "photos" ? "No photo twins yet" : "Couldn't load tasks"}</h3>${view === "photos" ? "Run the Photo twins step from the overview." : esc(e.message)}</div>`; return; }
+  $("#t-template").innerHTML = `<option value="">All templates · ${data.templates.length}</option>` + data.templates.map((t) => `<option ${t === st.template ? "selected" : ""}>${esc(t)}</option>`).join("");
+  $("#t-count").textContent = `${fmt(data.total)} of ${fmt(data.all)}`;
+  if (!data.tasks.length) { grid.innerHTML = `<div class="empty"><h3>${data.all ? "Nothing matches" : view === "rejected" ? "Nothing was rejected" : "No tasks yet"}</h3>${data.all ? "Try another filter." : ""}</div>`; return; }
+  S.pageTasks = Object.fromEntries(data.tasks.map((t) => [t.id, t]));
+  const pages = Math.ceil(data.total / 24), page = Math.floor(data.offset / 24) + 1;
+  grid.innerHTML = `<div class="tasks fade-in">${data.tasks.map((t) => taskCard(t, view)).join("")}</div>
+    ${pages > 1 ? `<div class="pager"><button class="btn" ${page <= 1 ? "disabled" : ""} onclick="taskPage(-1)">← Previous</button><span class="small muted num">Page ${page} of ${pages}</span><button class="btn" ${page >= pages ? "disabled" : ""} onclick="taskPage(1)">Next →</button></div>` : ""}`;
+}
+function taskFilter() {
+  const view = S.route.tab; const st = S.taskState[`${runKey(S.route.run)}:${view}`];
+  st.template = val("#t-template"); st.q = val("#t-q").trim(); st.filter = $("#t-filter") ? val("#t-filter") : ""; st.offset = 0;
+  loadTasks(view);
+}
+function taskPage(d) { const view = S.route.tab; const st = S.taskState[`${runKey(S.route.run)}:${view}`]; st.offset = Math.max(0, st.offset + 24 * d); loadTasks(view); window.scrollTo({ top: 0, behavior: "smooth" }); }
+function answerText(a) {
+  const v = Array.isArray(a.value) ? a.value.join(", ") : a.value;
+  let t = `<b class="num">${esc(v)}</b>${a.unit ? ` ${esc(a.unit)}` : ""}`;
+  if (a.tolerance) t += ` <span class="faint num">± ${esc(+a.tolerance.toFixed(4))}${a.type === "time" ? " min" : ""}</span>`;
+  return t + ` <span class="badge soft" style="height:19px;font-size:11px">${esc(a.type)}</span>`;
+}
+const cssId = (s) => s.replace(/[^A-Za-z0-9_-]/g, "_");
+function taskCard(t, view) {
+  const { root, name } = S.route.run;
+  const checks = Object.entries(t.checks || {});
+  const failed = Object.entries(t.failed || {});
+  const verdicts = Object.entries(t.verdicts || {});
+  const variants = [["Clean", t.image]];
+  if (t.pair) variants.push(["Contrast", t.pair.image]);
+  if (t.photo) variants.push(["Photo", t.photo.image]);
+  const cid = cssId(t.id);
+  const passed = checks.filter(([, v]) => v === "pass").length;
+  return `<div class="card task" id="c-${cid}">
+    <div class="media" onclick="zoom(this.querySelector('img').src)"><img loading="lazy" src="${fileUrl(root, name, t.image)}" alt="Task image">
+      ${variants.length > 1 ? `<div class="vs" onclick="event.stopPropagation()">${variants.map(([l, img], i) => `<button class="${i ? "" : "on"}" onclick="swapVariant(this,'${cid}','${fileUrl(root, name, img)}','${esc(t.id)}',${i})">${l}</button>`).join("")}</div>` : ""}</div>
+    <div class="body">
+      <div class="row" style="gap:6px"><span class="badge solid">${esc(t.template)}</span>${t.skill ? `<span class="badge">${esc(t.skill)}</span>` : ""}${t.level != null ? `<span class="badge soft">Level ${esc(t.level)}</span>` : ""}
+        <span class="spacer"></span><button class="btn ghost sm" onclick="showTask('${esc(t.id)}','${view}')">Details →</button></div>
+      <div class="q" id="q-${cid}">${esc(t.question)}</div>
+      ${t.pair ? `<div class="tiny muted" id="chg-${cid}" style="display:none">Edited · ${esc(t.pair.change)}</div>` : ""}
+      ${view === "rejected" ? `<div class="answerbox"><b>Rejected</b> · ${failed.map(([k, r]) => `<span class="mono">${esc(k)}</span>: ${esc(r)}`).join("; ") || "–"}</div>` : `
+      <div class="try"><input class="input" id="a-${cid}" placeholder="Type your answer…" onkeydown="if(event.key==='Enter')tryAnswer('${esc(t.id)}','${cid}','${view}')"><button class="btn" onclick="tryAnswer('${esc(t.id)}','${cid}','${view}')">Check</button></div>
+      <div class="verdict" id="v-${cid}"></div>`}
+      <details><summary>Reference answer and working</summary>
+        <div class="answerbox" style="margin-top:8px" id="ans-${cid}">${answerText(t.answer)}${t.trace?.length ? `<ol>${t.trace.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>` : ""}</div></details>
+      <div class="row tiny muted" style="margin-top:auto;padding-top:10px;border-top:1px solid var(--line)">
+        <span title="${esc(checks.map(([k, v]) => `${k}: ${v}`).join(", "))}">${passed}/${checks.length} checks passed</span><span class="spacer"></span>
+        <div class="chips">${verdicts.map(([m, v]) => `<span class="badge ${v.image ? "solid" : "x"}" title="With the image: ${v.image ? "right" : "wrong"}${v.photo != null ? `; photo: ${v.photo ? "right" : "wrong"}` : ""}${v.blind != null ? `; without image: ${v.blind ? "right" : "wrong"}` : ""}" style="height:20px;font-size:10.5px">${esc(m.replace(/^(gpt-|cerebras\/)/, ""))} ${v.image ? "✓" : "✕"}</span>`).join("")}</div></div>
+    </div></div>`;
+}
+function swapVariant(btn, cid, src, baseId, i) {
+  const card = $(`#c-${cid}`); card.querySelectorAll(".vs button").forEach((b) => b.classList.remove("on")); btn.classList.add("on");
+  card.querySelector(".media img").src = src;
+  const t = S.pageTasks[baseId];
+  const active = i === 1 && t.pair ? t.pair : t;
+  card.dataset.active = i === 0 ? t.id : i === 1 && t.pair ? t.pair.id : t.photo.id;
+  $(`#q-${cid}`).textContent = active.question;
+  $(`#ans-${cid}`).innerHTML = answerText(active.answer) + (i === 0 && t.trace?.length ? `<ol>${t.trace.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>` : "");
+  const chg = $(`#chg-${cid}`); if (chg) chg.style.display = i === 1 && t.pair ? "" : "none";
+  const v = $(`#v-${cid}`); if (v) v.innerHTML = "";
+}
+async function tryAnswer(baseId, cid, view) {
+  const input = $(`#a-${cid}`); const reply = input.value.trim(); if (!reply) return input.focus();
+  const id = $(`#c-${cid}`).dataset.active || baseId;
+  try {
+    const r = await api("/api/score", { body: { root: S.route.run.root, name: S.route.run.name, id, reply, view } });
+    setFlag("answered");
+    $(`#v-${cid}`).innerHTML = r.correct
+      ? `<div class="row" style="gap:8px"><span class="badge solid">✓ Correct</span><span class="muted small">Within tolerance of the computed answer</span></div>`
+      : `<div class="row" style="gap:8px"><span class="badge x">✕ Not right</span><span class="muted small">Read as “${esc(r.read_as)}” · expected ${answerText(r.answer)}</span></div>`;
+  } catch (e) { toast(e.message, 5000); }
+}
+function zoom(src) { openModal("Image", `<div class="lightbox"><img src="${src}" alt=""></div>`, `<a class="btn sm" href="${src}" target="_blank">Open original ↗</a>`); }
+async function showTask(id, view) {
+  const { root, name } = S.route.run;
+  let d; try { d = await api(`/api/runs/${root}/${encodeURIComponent(name)}/task/${encodeURIComponent(id)}?view=${view}`); } catch (e) { return toast(e.message); }
+  const t = d.task;
+  const kinds = { image: "With image", blind: "Without image", pair: "Contrast twin", photo: "Photo" };
+  openModal(`<span class="mono" style="font-size:14px">${esc(t.id)}</span>`, `<div class="grid2">
+      <div class="stack">
+        <div style="background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:10px;cursor:zoom-in" onclick="zoom('${fileUrl(root, name, t.image)}')"><img src="${fileUrl(root, name, t.image)}" alt="" style="max-width:100%;display:block;margin:0 auto"></div>
+        <div class="q" style="font-size:15px;font-weight:500">${esc(t.question)}</div>
+        <div class="answerbox">${answerText(t.answer)}<ol>${(t.trace || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ol></div>
+        <dl class="kv"><dt>Template</dt><dd>${esc(t.template)} · ${esc(t.skill)}</dd><dt>Seed</dt><dd class="mono">${esc(t.seed)}</dd><dt>Depends on</dt><dd class="mono tiny">${esc((t.depends_on || []).join(", "))}</dd>
+        <dt>Scene hash</dt><dd class="mono">${esc(t.scene_hash)}</dd><dt>Pixel hash</dt><dd class="mono">${esc(t.pixel_hash)}</dd></dl></div>
+      <div class="stack">
+        <div class="card" style="box-shadow:none"><div class="pad" style="padding-bottom:4px"><h4 style="font-size:14px">Validation checks</h4></div><table class="t">${Object.entries(t.validation || {}).map(([k, v]) => `<tr><td class="mono small">${esc(k)}</td><td>${v.status === "pass" ? '<span class="badge solid">✓ pass</span>' : v.status === "fail" ? '<span class="badge x">✕ fail</span>' : `<span class="badge soft">${esc(v.status)}</span>`}</td><td class="tiny muted">${esc(v.reason || v.code || "")}</td></tr>`).join("")}</table></div>
+        ${d.replies.length ? `<div class="stack-sm"><h4 style="font-size:14px">Model replies</h4>${d.replies.map((r) => `<div class="card pad" style="box-shadow:none;padding:14px"><b>${esc(r.model)}</b>
+          ${Object.keys(kinds).filter((k) => r[k]).map((k) => `<div style="margin-top:10px"><span class="badge ${r[k].correct ? "solid" : "x"}">${kinds[k]} ${r[k].correct ? "✓" : "✕"}</span><pre class="term" style="max-height:110px;margin-top:6px">${esc(r[k].reply)}</pre></div>`).join("")}</div>`).join("")}</div>` : ""}
+        ${t.capture ? `<div><h4 style="font-size:14px;margin-bottom:6px">Camera settings</h4><pre class="term" style="max-height:140px">${esc(JSON.stringify(t.capture, null, 1))}</pre></div>` : ""}
+        <details><summary>Scene data</summary><pre class="term" style="max-height:300px">${esc(JSON.stringify(t.scene, null, 1))}</pre></details>
+      </div></div>`,
+    view !== "photos" ? `<button class="btn sm" onclick="closeModal();submitJob({command:'rebuild',run:runRef(),options:{task:'${esc(t.id)}',rejected:${view === "rejected"}}},{view:'page'})">Rebuild from seed</button>` : "");
+}
+
+// ------------------------------------------------------------------ models
+function renderModels(body, ov) {
+  const w = ov.writable; const i = S.info;
+  const rows = Object.entries(ov.models);
+  const keyOk = i.keys.ANTHROPIC_API_KEY || i.keys.OPENAI_API_KEY || i.keys.CEREBRAS_API_KEY;
+  const cell = (c, o) => (o ? `<span class="num">${c}/${o}</span> <span class="muted">${pct(c, o)}</span>` : '<span class="faint">–</span>');
+  const best = rows.length ? Math.max(...rows.map(([, r]) => (r.with_image?.of ? r.with_image.correct / r.with_image.of : 0))) : 0;
+  body.innerHTML = `<div class="stack fade-in" style="gap:24px">
+    ${rows.length ? `<div class="card"><div class="pad" style="padding-bottom:8px"><h3 style="font-size:16px">Leaderboard</h3><p class="small muted" style="margin:2px 0 0">Accuracy on this run's tasks. Per-level breaking points and every wrong answer are in the report.</p></div>
+      <div style="overflow:auto"><table class="t"><tr><th>Model</th><th>With image</th><th class="r">Photographed</th><th class="r">Contrast pairs</th><th class="r">Without image</th><th class="r">Cost</th></tr>
+      ${rows.sort((a, b) => (b[1].with_image?.correct / b[1].with_image?.of || 0) - (a[1].with_image?.correct / a[1].with_image?.of || 0)).map(([m, r]) => {
+        const acc = r.with_image?.of ? r.with_image.correct / r.with_image.of : 0;
+        return `<tr><td><b>${esc(m.replace(/ \(.*\)$/, ""))}</b>${/\(/.test(m) ? `<div class="tiny faint">${esc(m.match(/\((.*)\)/)[1])}</div>` : ""}${r.errors ? ` <span class="badge x">${r.errors} failed</span>` : ""}</td>
+        <td style="min-width:170px"><div class="row" style="gap:8px;flex-wrap:nowrap"><b class="num" style="width:42px">${pct(r.with_image?.correct, r.with_image?.of)}</b><div class="meter" style="flex:1;margin:0"><i style="width:${acc * 100}%;${acc === best ? "" : "opacity:.45"}"></i></div></div></td>
+        <td class="r">${r.photos?.of ? `${cell(r.photos.photo_correct, r.photos.of)}<div class="tiny faint">clean ${pct(r.photos.clean_correct, r.photos.of)}</div>` : '<span class="faint">–</span>'}</td>
+        <td class="r">${r.pairs?.of ? `<span class="num">${r.pairs.both_correct}/${r.pairs.of}</span>` : '<span class="faint">–</span>'}</td>
+        <td class="r">${cell(r.blind_open_ended?.correct, r.blind_open_ended?.of)}</td>
+        <td class="r num">${r.cost_usd != null ? `$${r.cost_usd.toFixed(2)}` : "–"}</td></tr>`;
+      }).join("")}</table></div></div>`
+      : `<div class="empty"><h3>No model results yet</h3>${w ? "Run an evaluation below." : ""}</div>`}
+    ${w ? `<div class="card pad stack"><div><h3 style="font-size:16px">Run an evaluation</h3><p class="small muted" style="margin:4px 0 0">Each sampled task is asked with the image, without it, on its contrast twin and on its photo twin, so a sample of 10 is up to 40 requests per model. Replies are cached in the run: running again only pays for new questions.</p></div>
+      ${keyOk ? "" : `<div class="callout strong"><span class="i">!</span><span>No API key is set. Add one in <button class="link" style="color:inherit" onclick="openSettings()">Settings</button> first.</span></div>`}
+      <div class="params" style="grid-template-columns:2fr 1fr 1fr 1fr">
+        <label class="field"><span>Models, comma-separated</span><input class="input mono" id="m-models" value="claude-haiku-5-5" list="m-list"></label>
+        <datalist id="m-list">${i.models.map((m) => `<option value="${m}">`).join("")}</datalist>
+        <label class="field"><span>Sample · 0 for all</span><input class="input" id="m-sample" type="number" min="0" value="10"></label>
+        <label class="field"><span>Effort</span><select class="input" id="m-effort">${i.efforts.map((e) => `<option ${e === "high" ? "selected" : ""}>${e}</option>`).join("")}</select></label>
+        <label class="field"><span>Parallel requests</span><input class="input" id="m-workers" type="number" min="1" max="32" value="8"></label>
+      </div>
+      <div class="row"><button class="btn primary" ${keyOk ? "" : "disabled"} onclick="runModels()">Run evaluation →</button><span class="spacer"></span>
+        <span class="tiny faint">Per million tokens, in / out: ${Object.entries(i.prices).slice(0, 4).map(([m, p]) => `${esc(m)} $${p[0]} / $${p[1]}`).join(" · ")}</span></div></div>`
+      : `<div class="callout"><span class="i">i</span><span>These results come from the committed runs behind the published findings. Create your own run to evaluate models.</span></div>`}
+  </div>`;
+}
+function runModels() {
+  const sample = +val("#m-sample");
+  const models = val("#m-models").split(",").map((s) => s.trim()).filter(Boolean);
+  if (!sample && !confirm(`A sample of 0 asks every task in this run: ${models.length} model(s) × up to 4 requests each. Continue?`)) return;
+  submitJob({ command: "models", run: runRef(), options: { models, sample, effort: val("#m-effort"), workers: +val("#m-workers") } });
+}
+
+// ------------------------------------------------------------------ audit
+function renderAudit(body, ov) {
+  const { root, name } = ov; const w = ov.writable; const files = ov.files;
+  const summary = (s, title) => !s ? "" : `<div class="card pad"><h3 style="font-size:16px">${title}</h3>
+    ${s.random?.audited ? `<div class="kpis" style="margin-top:14px;box-shadow:none">
+      <div><div class="l">Judged valid</div><div class="v">${pct(s.random.valid, s.random.audited)}</div><div class="s">${s.random.valid} of ${s.random.audited}${s.random.valid_rate_95ci ? ` · 95% CI ${Math.round(s.random.valid_rate_95ci[0] * 100)}–${Math.round(s.random.valid_rate_95ci[1] * 100)}%` : ""}</div></div>
+      <div><div class="l">Wrong</div><div class="v">${s.random.wrong}</div><div class="s">reference answers</div></div>
+      <div><div class="l">Ambiguous</div><div class="v">${s.random.ambiguous}</div><div class="s">reference answers</div></div>
+      <div><div class="l">Reviewer agreed</div><div class="v">${pct(s.random.reviewer_agreed, s.random.audited)}</div><div class="s">blind answers matched</div></div></div>` : ""}
+    ${s.targeted?.audited ? `<p class="small muted" style="margin:12px 0 0">Tasks a model got wrong: ${s.targeted.valid} of ${s.targeted.audited} valid, ${s.targeted.wrong} wrong, ${s.targeted.ambiguous} ambiguous.</p>` : ""}</div>`;
+  body.innerHTML = `<div class="stack fade-in" style="gap:20px;max-width:920px">
+    <div class="card pad stack"><div class="stepper-h" style="margin:0"><span class="n">1</span><h3>Build a blind audit page</h3></div>
+      <p class="small muted" style="margin:0">A reviewer answers each task without seeing the reference answer, then marks the reference valid, wrong or ambiguous. Tasks a model got wrong are mixed in unmarked. Progress is saved in the reviewer's browser.</p>
+      <div class="params" style="grid-template-columns:repeat(3,1fr)"><label class="field"><span>Random tasks</span><input class="input" id="au-n" type="number" min="1" value="30"></label><label class="field"><span>Extra tasks a model got wrong</span><input class="input" id="au-t" type="number" min="0" value="10"></label>
+        <label class="field"><span>Seed</span><input class="input" id="au-seed" type="number" min="0" value="0"></label></div>
+      <label class="check small"><input type="checkbox" id="au-photos"> Audit the photo twins instead</label>
+      <div class="row"><button class="btn primary" onclick="submitJob({command:'audit',run:runRef(),options:{n:+val('#au-n'),targeted:+val('#au-t'),seed:+val('#au-seed'),photos:$('#au-photos').checked}})">Build audit page</button>
+        ${files.includes("audit.html") ? `<a class="btn" href="${fileUrl(root, name, "audit.html")}" target="_blank">Open audit.html ↗</a>` : ""}
+        ${files.includes("audit-photos.html") ? `<a class="btn" href="${fileUrl(root, name, "audit-photos.html")}" target="_blank">Open audit-photos.html ↗</a>` : ""}</div></div>
+    <div class="card pad stack"><div class="stepper-h" style="margin:0"><span class="n">2</span><h3>Import the results</h3></div>
+      <p class="small muted" style="margin:0">On the audit page, click <i>Download results</i>, then load the file here to score it. The summary is added to the report.</p>
+      ${w ? `<div class="row"><input type="file" id="au-file" accept=".json,application/json" class="small"><button class="btn" onclick="importAudit()">Import results</button></div>` : `<div class="callout"><span class="i">i</span><span>Committed samples are read-only, so results can't be imported into them. Create your own run to audit and import.</span></div>`}</div>
+    ${summary(ov.audit, "Audit results")}${summary(ov.audit_photos, "Audit results · photo twins")}
+  </div>`;
+}
+async function importAudit() {
+  const f = $("#au-file").files[0]; if (!f) return toast("Choose the downloaded results file first");
+  let data; try { data = JSON.parse(await f.text()); } catch (e) { return toast("That file isn't JSON"); }
+  try {
+    const res = await fetch(`/api/runs/${S.route.run.root}/${encodeURIComponent(S.route.run.name)}/audit-import`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+    const job = await res.json(); if (!res.ok) throw new Error(job.error);
+    S.jobs = [job, ...(S.jobs || [])]; updateLiveBar(); pollJobs(); toast("Importing your audit results. Progress is shown at the top of the page.", 4200);
+  } catch (e) { toast(e.message, 5000); }
+}
+
+// ------------------------------------------------------------------ start
+(async function init() {
+  $("#main").innerHTML = `<div class="wrap"><div class="skeleton" style="height:380px;border-radius:18px"></div><div class="runs" style="margin-top:40px">${Array.from({ length: 3 }, () => `<div class="skeleton" style="height:180px"></div>`).join("")}</div></div>`;
+  try { S.info = await api("/api/info"); await loadRuns(); }
+  catch (e) { $("#main").innerHTML = `<div class="wrap"><div class="callout strong"><span class="i">!</span><span>Couldn't reach the Kernle AI server: ${esc(e.message)}</span></div></div>`; return; }
+  if (S.info.user) $("#userchip").outerHTML = `<div class="userchip"><span class="av">${esc(S.info.user[0])}</span><span class="un">${esc(S.info.user)}</span><a class="btn sm ghost" href="/logout">Sign out</a></div>`;
+  render();
+  pollJobs();
+  if (!flag("welcomed") && !S.runs.some((r) => r.root === "out") && S.route.page === "home") openWelcome();
+})();
+</script>
+</body>
+</html>

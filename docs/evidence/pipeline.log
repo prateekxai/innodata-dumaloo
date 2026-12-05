@@ -1,0 +1,246 @@
+
+$ charts-seed42: generate
+Generating
+Accepted 300 of 443 candidates from 153 images in 86.96s.
+  rejected  107  ambiguity: too_close
+  rejected   15  grounding: cluttered_image
+  rejected   14  ambiguity: imprecise
+  rejected    4  grounding: label_on_mark
+  rejected    3  grounding: too_small
+Tasks:  out/evidence/charts-seed42/tasks.jsonl
+Report: out/evidence/charts-seed42/report.html
+
+$ charts-seed42: pairs
+Pairing
+Paired 271 of 300 tasks; median edit 8% of the scale.
+    21/24   compare_pair
+    24/24   count_above
+     0/16   count_categories
+    24/24   difference
+    22/25   extremum
+    10/10   largest_increase
+    13/19   largest_segment
+    11/11   pie_combined
+    10/10   pie_compare
+     9/9    pie_count_above
+    11/11   pie_extremum
+    10/10   pie_share
+    23/24   rank_then_read
+    25/25   read_value
+    23/23   stack_total
+    10/10   trend_decreases
+    25/25   what_if
+Pairs:  out/evidence/charts-seed42/pairs.jsonl
+Report: out/evidence/charts-seed42/report.html
+
+$ charts-seed42: photos
+Photographing
+Made 300 photo twins of 300 tasks.
+Photos: out/evidence/charts-seed42/photos.jsonl
+Report: out/evidence/charts-seed42/report.html
+
+$ charts-seed42: ocr
+Reading
+tesseract 5.5.0 read back 1261 of 1264 labels (99.8%).
+Tasks with every label read back: 296 of 300.
+  images/charts-000040.png val:0:3: expected '5.2', read '3.2'
+  images/charts-000050.png vtick:4: expected '525', read '325'
+  images/charts-000124.png val:0:1: expected '514', read '314'
+Report: out/evidence/charts-seed42/report.html
+
+$ charts-seed42: ocr --photos
+Reading
+tesseract 5.5.0 read back 1204 of 1264 labels (95.3%).
+Tasks with every label read back: 256 of 300.
+  images/charts-000009-photo.jpg legend:0: expected '2021', read '2621'
+  images/charts-000009-photo.jpg vtick:2: expected '20', read '26'
+  images/charts-000019-photo.jpg vtick:3: expected '50', read '58'
+  images/charts-000023-photo.jpg cat:1: expected '1990', read '1996'
+  images/charts-000023-photo.jpg cat:2: expected '2000', read '2006'
+  images/charts-000023-photo.jpg cat:3: expected '2010', read '2610'
+  images/charts-000023-photo.jpg cat:4: expected '2020', read '2626'
+  images/charts-000027-photo.jpg cat:1: expected 'Elmwood', read 'E lanvood'
+  images/charts-000041-photo.jpg cat:1: expected 'April', read 'Apni'
+  images/charts-000051-photo.jpg cat:0: expected 'April', read 'Apni'
+Report: out/evidence/charts-seed42/report.html
+
+$ charts-seed42: report
+Report: out/evidence/charts-seed42/report.html
+
+$ instruments-seed42: generate
+Generating
+Accepted 300 of 349 candidates from 195 images in 348.02s.
+  rejected   47  dedup: near_duplicate
+  rejected    2  ambiguity: imprecise
+Tasks:  out/evidence/instruments-seed42/tasks.jsonl
+Report: out/evidence/instruments-seed42/report.html
+
+$ instruments-seed42: pairs
+Pairing
+Paired 300 of 300 tasks; median edit 2% of the scale.
+    64/64   clock_time
+    64/64   clock_until
+     6/6    gauge_headroom
+    24/24   gauge_read
+    15/15   gauge_read_inner
+    63/63   syringe_read
+    64/64   syringe_top_up
+Pairs:  out/evidence/instruments-seed42/pairs.jsonl
+Report: out/evidence/instruments-seed42/report.html
+
+$ instruments-seed42: photos
+Photographing
+Made 300 photo twins of 300 tasks.
+Photos: out/evidence/instruments-seed42/photos.jsonl
+Report: out/evidence/instruments-seed42/report.html
+
+$ instruments-seed42: ocr
+Reading
+tesseract 5.5.0 read back 1211 of 1282 labels (94.5%).
+Tasks with every label read back: 262 of 300.
+  images/instruments-000011.png numeral:1: expected 'I', read ''
+  images/instruments-000011.png numeral:2: expected 'II', read ''
+  images/instruments-000011.png numeral:3: expected 'III', read ''
+  images/instruments-000011.png numeral:12: expected 'XII', read 'Xl'
+  images/instruments-000024.png numeral:1: expected 'I', read ''
+  images/instruments-000024.png numeral:2: expected 'II', read ''
+  images/instruments-000024.png numeral:3: expected 'III', read ''
+  images/instruments-000024.png numeral:12: expected 'XII', read 'Xl'
+  images/instruments-000026.png numeral:1: expected 'I', read ''
+  images/instruments-000026.png numeral:2: expected 'II', read ''
+Report: out/evidence/instruments-seed42/report.html
+
+$ instruments-seed42: ocr --photos
+Reading
+tesseract 5.5.0 read back 1133 of 1282 labels (88.4%).
+Tasks with every label read back: 178 of 300.
+  images/instruments-000000-photo.jpg slabel:2: expected '10', read '\\Q'
+  images/instruments-000000-photo.jpg slabel:3: expected '15', read '\\S'
+  images/instruments-000000-photo.jpg slabel:4: expected '20', read '29'
+  images/instruments-000000-photo.jpg slabel:5: expected '25', read '2'
+  images/instruments-000000-photo.jpg slabel:8: expected '40', read 'AQ'
+  images/instruments-000000-photo.jpg unit: expected 'units', read 'UTS'
+  images/instruments-000001-photo.jpg slabel:4: expected '4', read 'A'
+  images/instruments-000001-photo.jpg slabel:10: expected '10', read '\\0'
+  images/instruments-000003-photo.jpg unit: expected 'units', read 'uryits'
+  images/instruments-000004-photo.jpg slabel:1: expected '5', read 'i)'
+Report: out/evidence/instruments-seed42/report.html
+
+$ instruments-seed42: report
+Report: out/evidence/instruments-seed42/report.html
+
+$ connections-seed42: generate
+Generating
+Accepted 300 of 300 candidates from 163 images in 191.68s.
+Tasks:  out/evidence/connections-seed42/tasks.jsonl
+Report: out/evidence/connections-seed42/report.html
+
+$ connections-seed42: pairs
+Pairing
+Paired 193 of 300 tasks; median edit 7% of the scale.
+    51/51   cable_trace
+    51/51   cable_trace_back
+     0/53   gears_ccw
+     0/43   gears_same
+    34/44   valves_one
+    57/58   valves_reach
+Pairs:  out/evidence/connections-seed42/pairs.jsonl
+Report: out/evidence/connections-seed42/report.html
+
+$ connections-seed42: photos
+Photographing
+Made 300 photo twins of 300 tasks.
+Photos: out/evidence/connections-seed42/photos.jsonl
+Report: out/evidence/connections-seed42/report.html
+
+$ connections-seed42: ocr
+Reading
+tesseract 5.5.0 read back 2821 of 2848 labels (99.1%).
+Tasks with every label read back: 280 of 300.
+  images/connections-000016.png gear:12: expected 'M', read '- ='
+  images/connections-000030.png gear:14: expected 'M', read '=—'
+  images/connections-000037.png gear:15: expected 'N', read '_'
+  images/connections-000038.png gear:15: expected 'N', read '= .'
+  images/connections-000039.png gear:3: expected 'B', read '-'
+  images/connections-000054.png gear:9: expected 'G', read '-—_~'
+  images/connections-000066.png gear:10: expected 'N', read ''
+  images/connections-000072.png gear:9: expected 'N', read '—_——'
+  images/connections-000072.png gear:16: expected 'U', read 'uU'
+  images/connections-000090.png gear:5: expected 'T', read 'I'
+Report: out/evidence/connections-seed42/report.html
+
+$ connections-seed42: ocr --photos
+Reading
+tesseract 5.5.0 read back 2661 of 2848 labels (93.4%).
+Tasks with every label read back: 185 of 300.
+  images/connections-000000-photo.jpg left:0: expected '1', read ']'
+  images/connections-000003-photo.jpg gear:5: expected 'N', read ''
+  images/connections-000007-photo.jpg tank:0: expected 'T3', read '13'
+  images/connections-000007-photo.jpg tank:4: expected 'T4', read '14'
+  images/connections-000010-photo.jpg tank:0: expected 'T1', read 'V1'
+  images/connections-000011-photo.jpg tank:0: expected 'T3', read '13'
+  images/connections-000014-photo.jpg right:1: expected 'B', read 'Ld'
+  images/connections-000014-photo.jpg left:10: expected '11', read '|'
+  images/connections-000015-photo.jpg tank:4: expected 'T3', read '13'
+  images/connections-000015-photo.jpg tank:7: expected 'T7', read '17'
+Report: out/evidence/connections-seed42/report.html
+
+$ connections-seed42: report
+Report: out/evidence/connections-seed42/report.html
+
+$ counting-seed42: generate
+Generating
+Accepted 150 of 150 candidates from 150 images in 78.46s.
+Tasks:  out/evidence/counting-seed42/tasks.jsonl
+Report: out/evidence/counting-seed42/report.html
+
+$ counting-seed42: pairs
+Pairing
+Paired 150 of 150 tasks; median edit 1% of the scale.
+   150/150  count_side
+Pairs:  out/evidence/counting-seed42/pairs.jsonl
+Report: out/evidence/counting-seed42/report.html
+
+$ counting-seed42: photos
+Photographing
+Made 150 photo twins of 150 tasks.
+Photos: out/evidence/counting-seed42/photos.jsonl
+Report: out/evidence/counting-seed42/report.html
+
+$ counting-seed42: report
+Report: out/evidence/counting-seed42/report.html
+
+$ charts-hard-seed7: generate
+Generating
+Accepted 150 of 347 candidates from 120 images in 57.73s.
+  rejected  149  ambiguity: too_close
+  rejected   40  ambiguity: imprecise
+  rejected    5  grounding: too_small
+  rejected    3  grounding: cluttered_image
+Tasks:  out/evidence/charts-hard-seed7/tasks.jsonl
+Report: out/evidence/charts-hard-seed7/report.html
+
+$ charts-hard-seed7: pairs
+Pairing
+Paired 129 of 150 tasks; median edit 12% of the scale.
+     8/14   compare_pair
+    14/14   count_above
+     0/10   count_categories
+    13/14   difference
+    13/14   extremum
+    14/14   largest_increase
+     1/2    largest_segment
+     3/3    pie_combined
+     3/3    pie_compare
+     3/3    pie_extremum
+     3/3    pie_share
+    12/14   rank_then_read
+    14/14   read_value
+    11/11   stack_total
+     3/3    trend_decreases
+    14/14   what_if
+Pairs:  out/evidence/charts-hard-seed7/pairs.jsonl
+Report: out/evidence/charts-hard-seed7/report.html
+
+$ charts-hard-seed7: report
+Report: out/evidence/charts-hard-seed7/report.html

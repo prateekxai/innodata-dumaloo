@@ -225,7 +225,7 @@ class CachedClient:
         self._lock = threading.Lock()
         self._entries: dict[str, dict[str, Any]] = {}
         if path.exists():
-            for line in path.read_text().splitlines():
+            for line in path.read_text(encoding="utf-8").splitlines():
                 record = json.loads(line)
                 self._entries[record["key"]] = record["reply"]
 
@@ -246,6 +246,6 @@ class CachedClient:
         record = {"key": key, "reply": asdict(reply)}
         with self._lock:
             self._entries[key] = record["reply"]
-            with self.path.open("a") as cache:
+            with self.path.open("a", encoding="utf-8", newline="\n") as cache:
                 cache.write(json.dumps(record) + "\n")
         return reply

@@ -1,15 +1,11 @@
-# Keep secrets, local environments, generated runs and the web app out of the factory image.
+# Keep secrets, local environments, generated runs and the demo video out of the image.
 .env
-.env.*
 .git
 .venv
 out
-results
-tasks
-web
-references
+docs
 **/__pycache__
 .pytest_cache
-.ruff_cache
-.hypothesis
-*.log
+.DS_Store
+**/.env
+deploy/aws/.state

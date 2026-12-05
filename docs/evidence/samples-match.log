@@ -1,0 +1,15 @@
+
+$ charts-seed42: compare with samples/charts-seed42
+out/evidence/charts-seed42 and samples/charts-seed42 hold the same tasks, pairs and photos.
+
+$ instruments-seed42: compare with samples/instruments-seed42
+out/evidence/instruments-seed42 and samples/instruments-seed42 hold the same tasks, pairs and photos.
+
+$ connections-seed42: compare with samples/connections-seed42
+out/evidence/connections-seed42 and samples/connections-seed42 hold the same tasks, pairs and photos.
+
+$ counting-seed42: compare with samples/counting-seed42
+out/evidence/counting-seed42 and samples/counting-seed42 hold the same tasks, pairs and photos.
+
+$ charts-hard-seed7: compare with samples/charts-hard-seed7
+out/evidence/charts-hard-seed7 and samples/charts-hard-seed7 hold the same tasks, pairs and photos.

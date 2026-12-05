@@ -1,0 +1,50 @@
+collected:  2026-12-05T05:45:42Z
+commit:     eda34629f8d297aabb5670b51cddb6c344961e2a (with uncommitted changes)
+docker:     29.9.3 (linux/amd64)
+image:      sha256:9ea11526a4233f23785f3007bbeb8092a563c804912629761dd9949edb9480ae 1277216884 bytes
+python:     Python 3.13.18
+tesseract:  tesseract 5.5.0
+
+locked packages:
+  Package             Version Editable project location
+  ------------------- ------- -------------------------
+  annotated-doc       0.0.7
+  annotated-types     0.8.0
+  anthropic           2.12.0
+  anyio               4.16.0
+  contourpy           1.4.0
+  cycler              0.12.1
+  docstring-parser    0.18.0
+  fonttools           4.68.0
+  h11                 0.16.0
+  httpcore2           2.16.2
+  httpx2              2.16.2
+  idna                3.20
+  iniconfig           2.3.1
+  jiter               0.19.0
+  kiwisolver          1.5.1
+  markdown-it-py      4.3.0
+  matplotlib          3.11.2
+  mdurl               0.1.2
+  numpy               2.5.5
+  openai              3.58.0
+  opentelemetry-api   1.45.2
+  packaging           26.3
+  pillow              13.0.0
+  pluggy              1.7.0
+  pydantic            2.14.4
+  pydantic-core       2.50.5
+  pygments            2.21.0
+  pyparsing           3.3.3
+  pytest              9.2.0
+  python-dateutil     4.0.0
+  pyyaml              6.0.3
+  rich                15.0.0
+  shellingham         1.5.4
+  sniffio             1.3.1
+  truststore          0.10.5
+  typer               0.29.2
+  typing-extensions   4.16.0
+  typing-inspection   0.4.5
+  tzdata              2026.6
+  visual-task-factory 0.1.0   /app

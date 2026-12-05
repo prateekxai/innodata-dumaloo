@@ -3,31 +3,20 @@
 __pycache__/
 *.egg-info/
 .pytest_cache/
-.ruff_cache/
-.hypothesis/
 dist/
 build/
 
-# Generated runs (files under samples/, tasks/final/ and results/ are committed by documented commands only)
+# Generated datasets (vtf generate --out)
 out/
-.cache/
 
-# Secrets: never commit keys (rules.md 12)
+# Local secrets, such as model API keys
 .env
-.env.*
-!.env.example
 
-# Web
-web/node_modules/
-web/.next/
-web/out/
-web/public/data/
-
-# OS / editors
+# macOS
 .DS_Store
-*.swp
-.idea/
-.vscode/
 
-# vtf audit pages embed every image; regenerate them with the audit command
+# Audit pages embed every image; regenerate them with vtf audit
 samples/**/audit.html
+
+# AWS deployment state: SSH key, server ids, server settings
+deploy/aws/.state/
