@@ -1,4 +1,4 @@
-# Visual Task Factory in a container: Python 3.13, Tesseract for the OCR read-back, and the locked
+# Kernle AI in a container: Python 3.13, Tesseract for the OCR read-back, and the locked
 # dependencies. Build once, then run any vtf command (the README's "Run it in Docker" has more):
 #
 #   docker build -t vtf .

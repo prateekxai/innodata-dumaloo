@@ -1,0 +1,4 @@
+# Shell scripts and server config run on Linux: keep LF line endings on every platform.
+*.sh text eol=lf
+deploy/aws/Caddyfile text eol=lf
+deploy/aws/compose.yml text eol=lf

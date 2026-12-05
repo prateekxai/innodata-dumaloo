@@ -12,14 +12,14 @@ from .schema import Pair, Task
 def read_tasks(path: Path) -> list[Task]:
     if not path.is_file():
         return []
-    return [Task.model_validate_json(line) for line in path.read_text().splitlines() if line.strip()]
+    return [Task.model_validate_json(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
 def read_pairs(run_dir: Path) -> list[Pair]:
     path = run_dir / "pairs.jsonl"
     if not path.is_file():
         return []
-    return [Pair.model_validate_json(line) for line in path.read_text().splitlines() if line.strip()]
+    return [Pair.model_validate_json(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
 def read_photos(run_dir: Path) -> dict[str, Task]:
@@ -28,7 +28,7 @@ def read_photos(run_dir: Path) -> dict[str, Task]:
 
 
 def read_json(path: Path) -> dict[str, Any] | None:
-    return json.loads(path.read_text()) if path.is_file() else None
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
 
 
 def _without_pixel_hashes(value: Any) -> Any:
@@ -44,7 +44,7 @@ def task_content(path: Path) -> list[dict[str, Any]]:
     antialiasing can differ by a few pixels between machines without changing any task."""
     if not path.is_file():
         return []
-    return [_without_pixel_hashes(json.loads(line)) for line in path.read_text().splitlines() if line.strip()]
+    return [_without_pixel_hashes(json.loads(line)) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
 def compare_runs(a: Path, b: Path) -> list[str]:

@@ -45,7 +45,7 @@ def load_config(path: Path | None, family: Family) -> dict[str, Any]:
     # A family can tune a validation default for its images (see each family's `validation`).
     cfg["validation"].update(getattr(family, "validation", {}))
     if path is not None:
-        overrides = yaml.safe_load(Path(path).read_text()) or {}
+        overrides = yaml.safe_load(Path(path).read_text(encoding="utf-8")) or {}
         overrides.pop("family", None)
         _merge(cfg, overrides)
     unknown = set(cfg["templates"]) - {t.id for t in family.templates}

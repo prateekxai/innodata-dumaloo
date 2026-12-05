@@ -1,7 +1,7 @@
 [project]
 name = "visual-task-factory"
 version = "0.1.0"
-description = "Generates image question-answer tasks whose answers are computed and whose validity is machine-checked."
+description = "Kernle AI: generates image question-answer tasks whose answers are computed and whose validity is machine-checked."
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
@@ -27,6 +27,9 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+vtf = ["web/static/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -101,7 +101,7 @@ def run(
 
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "images").mkdir(exist_ok=True)
-    (out_dir / "config.json").write_text(json.dumps(cfg, indent=2))
+    (out_dir / "config.json").write_text(json.dumps(cfg, indent=2), encoding="utf-8", newline="\n")
 
     accepted: list[Task] = []
     rejected: list[Task] = []
@@ -112,7 +112,7 @@ def run(
     started = time.perf_counter()
     index = 0
 
-    with (out_dir / "tasks.jsonl").open("w") as ok_file, (out_dir / "rejected.jsonl").open("w") as bad_file:
+    with (out_dir / "tasks.jsonl").open("w", encoding="utf-8", newline="\n") as ok_file, (out_dir / "rejected.jsonl").open("w", encoding="utf-8", newline="\n") as bad_file:
         while len(accepted) < n_tasks and index < max_scenes:
             sseed = scene_seed(seed, family.name, index)
             scene, image, layout = build_scene(family, sseed, cfg["scene"])
@@ -194,7 +194,7 @@ def run(
     elapsed = time.perf_counter() - started
     summary = _summarize(family, seed, n_tasks, index, elapsed, accepted, rejected, determinism)
     summary["balance_skips"] = dict(balance_skips.most_common())
-    (out_dir / "summary.json").write_text(json.dumps(summary, indent=2))
+    (out_dir / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8", newline="\n")
     write_report(out_dir, summary, accepted, rejected)
     return summary
 

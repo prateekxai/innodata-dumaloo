@@ -1,0 +1,15 @@
+step	seconds	exit
+pytest (all tests)	883.9	0
+pytest (mutation tests)	311.3	0
+docker build	112.9	0
+charts-seed42: generate	93.5	0
+charts-seed42: pairs	420.7	0
+charts-seed42: photos	178.4	0
+charts-seed42: ocr	593.0	0
+charts-seed42: ocr --photos	804.0	0
+charts-seed42: report	37.3	0
+charts-seed42: compare with samples/charts-seed42	35.0	0
+instruments-seed42: generate	376.3	0
+instruments-seed42: pairs	369.0	0
+instruments-seed42: photos	382.3	0
+instruments-seed42: ocr	520.1	0

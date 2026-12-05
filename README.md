@@ -1,6 +1,6 @@
-# Visual Task Factory
+# Kernle AI
 
-Visual Task Factory generates questions about images together with their correct answers. Every
+Kernle AI generates questions about images together with their correct answers. Every
 image is drawn from data (a chart's values, a needle's reading, a cable layout), and every answer
 is calculated from that same data, so no answer depends on a person or a model labelling it. It
 covers four kinds of images: business charts, medical and industrial instruments, connection
@@ -8,12 +8,25 @@ diagrams and dense scatter plots. Each task goes through checks that don't use a
 difficulty dials make the tasks harder: how much is in the picture, and whether it is re-shot as a
 phone photo.
 
-Built by team Plot Twist for Track 2 (Visual Task Factory) of the Innodata AI Hackathon.
+Kernle AI was built by team Plot Twist for Track 2 (Visual Task Factory) of the Innodata AI Hackathon.
 
 **Demo video:** [davisandn.github.io/visual-task-factory](https://davisandn.github.io/visual-task-factory/)
 (about four minutes, including a run of the whole pipeline)
 
+**Live demo:** [13-54-124-83.sslip.io](https://13-54-124-83.sslip.io), the web app on AWS. Sign up with
+any username and password (no email needed); each account's runs are private to it.
+
 ![One task from each kind of image](docs/figures/families.png)
+
+## Submission at a glance
+
+| Deliverable | Where |
+|---|---|
+| Runnable source code | This repository: [quick start](#quick-start), [Docker](#run-it-in-docker) (all a judge needs), [web app](#web-app) |
+| Sample outputs | [samples/](samples): five committed runs (tasks, rejected candidates with reasons, contrast pairs, photo twins, OCR read-back, every model reply) with a `report.html` each; the [findings](#main-findings) and each model's [strengths and weaknesses](#strengths-and-weaknesses-model-by-model) below |
+| Validation evidence | [docs/evidence/](docs/evidence/README.md): the test suite and mutation tests run inside the Docker image, every committed sample regenerated identically, step timings, metrics, failure cases and the manual fixes; `./scripts/collect_evidence.sh` repeats it all |
+| Technical explanation | [docs/technical.md](docs/technical.md): design decisions, core assumptions, reused components, model choices, task variation strategy, and the declared tools and models |
+| Walkthrough demo | The [demo video](https://davisandn.github.io/visual-task-factory/) (the pipeline end to end) and the [live web app](https://13-54-124-83.sslip.io) |
 
 ## Main findings
 
@@ -64,6 +77,21 @@ the same checks. All six models on those 255 tasks:
 
 ![Six models on the same tasks](docs/figures/same-tasks.png)
 
+### Strengths and weaknesses, model by model
+
+| Model (tasks) | Clean → photographed | Strengths | Weaknesses |
+|---|---|---|---|
+| Claude Haiku 5.5 (990) | 92% → 84% | Charts: 100% clean, 98% photographed. Clean instruments 98% | Photographed syringes 54%; photographed instruments 78%. Counting drops below 80% at about 300 points (23%); tracing one of 24 cables 43% |
+| Claude Sonnet 5.5 (990) | 95% → 90% | Charts 100% → 99%; photographed instruments 93% | Counting below 80% at about 300 points (77%); 24 cables 79%; photographed 0.5 and 1 mL syringes 76% |
+| Claude Opus 5.5 (990) | 97% → 91% | Best clean accuracy; holds counting to about 515 points (73%) and cable tracing to 32 cables (75%); found a generator bug | Photographed 0.5 and 1 mL syringes 61%; about 800 points 13%; photographed counting breaks a level earlier (100% → 62% at about 300 points) |
+| GPT-6 Luna (255) | 87% → 83% | Charts 99% → 96% | Counting 43%; instruments 92% → 81%; none of the 11 plots with 500 or more points |
+| GPT-6.2 Sol (255) | 96% → 95% | Holds up best on photos: the only model to read all 22 photographed syringes; instruments 100% → 100%, connections 99% → 99% | Counting 70% → 63%; 2 of the 11 plots with 500 or more points |
+| Qwen 3.8 27B (255) | 58% → 56% | Charts 97% → 97% | Rounds readings to the nearest printed number: instruments 31% → 28%, 2 of 22 clean syringes. Counting 7%. 87 of 985 requests used the whole 16,000-token budget without answering |
+
+Common to all six: every model loses accuracy when the same task is photographed, and dense
+counting is each model's weakest family. Without the image, the Claude models answer 0-14% of the
+open-ended questions correctly, so the tasks need the picture.
+
 All of these numbers come from the runs committed in [samples/](samples). Each run's `report.html`
 has the full breakdown, and the factory can generate new tasks at any difficulty level.
 
@@ -74,7 +102,7 @@ Where to find the evidence for each of the five judging criteria:
 | Criterion | Evidence |
 |---|---|
 | Working, repeatable implementation (25%) | One command generates 300 checked tasks in a few seconds ([quick start](#quick-start)), and the [Docker image](#run-it-in-docker) needs nothing else installed. The same seed and config always give the same tasks, pairs and photos: [`tests/test_reproducible.py`](tests/test_reproducible.py) checks this, `vtf rebuild` re-derives any single task, and [CI](.github/workflows/ci.yml) runs the tests, regenerates all five committed samples and compares them, and runs the pipeline inside the Docker image on every push. Every committed task and answer comes from code and a seed; nothing is edited by hand |
-| Validity and validation evidence (25%) | Answers are calculated from the scene data and never set by a model ([how answers are computed](#how-answers-are-computed)). Twelve [checks](#validation) that don't use a model: pixel probes that the drawing matches the data, grounding and resolution checks, OCR read-back on clean images and on photos, independent solvers in the tests, contrast pairs, a blind human audit, and mutation tests that break things on purpose to show the checks catch them. The checks caught five real faults during development, listed with their fixes |
+| Validity and validation evidence (25%) | A full run inside the Docker image, with test logs, mutation tests, step timings, metrics and failure cases, is in [docs/evidence](docs/evidence/README.md). Answers are calculated from the scene data and never set by a model ([how answers are computed](#how-answers-are-computed)). Twelve [checks](#validation) that don't use a model: pixel probes that the drawing matches the data, grounding and resolution checks, OCR read-back on clean images and on photos, independent solvers in the tests, contrast pairs, a blind human audit, and mutation tests that break things on purpose to show the checks catch them. The checks caught five real faults during development, listed with their fixes |
 | Meaningful variation (20%) | Four families that test different skills: reading charts, reading instrument scales, following connections and counting ([what the factory makes](#what-the-factory-makes)). Each family's difficulty dial changes the image itself (ticks per label, a second scale, Roman or no numerals, 8 to 32 cables, about 30 to 800 points), and photo mode changes how the image is captured while the answer stays the same. Accuracy changes with both, as the [per-level results](#detailed-results) show |
 | Originality and engineering judgment (15%) | Photo mode keeps the exact answer by mapping the layout through the camera's perspective, so the legibility checks run again on the photo. Pixel probes check each drawing against its data. Contrast pairs flip the answer with one small edit. Answer balancing, a blind baseline and near-copy removal guard against shortcuts. Answers are typed (numbers with tolerances, names, sets, clock times) and scored by one function shared with the human audit |
 | Practical impact and communication (15%) | Each family has a stated cost of error, such as a dose misread by one tick or the wrong cable unplugged. The [results](#main-findings) show the specific conditions where models from three labs start to fail: photographed syringes, dense counts and look-alike cables. A four-minute [demo video](https://davisandn.github.io/visual-task-factory/) walks through the pipeline, and every number comes from the committed runs and their HTML reports |
@@ -187,6 +215,41 @@ settings it changes (for example `levels: [0, 0, 0, 1]` for the hardest instrume
 environment or from a `.env` file, which git ignores. Tesseract: `brew install tesseract` or
 `apt install tesseract-ocr`. Tests: `uv run pytest`.
 
+### Web app
+
+```bash
+uv run vtf serve --open          # http://localhost:8765
+```
+
+A web app over the whole pipeline, made so a first-time user can follow it:
+
+- **Create a run** from a form: name it, pick a picture type (each shows an example question), set
+  the number of questions, seed and difficulty, and choose the whole pipeline (generate, pairs,
+  photos, OCR on both) or just the questions. Every field explains itself, and the form lists what
+  will happen and roughly how long it takes.
+- **Watch it run** on a progress page: what each step is doing in plain words, a live count
+  ("25 of 74 done"), the overall percentage and time left, and each step's result as it finishes.
+  Leave the page and it keeps running; the top bar shows progress and a notice says when it's done.
+- **Explore the result**: browse tasks, rejected candidates, contrast twins and photo twins with
+  their checks and model replies; answer a task yourself and have it scored by the same function
+  as `vtf models`; build an audit page and import its results; open the report. Each run page
+  suggests the next step and runs it in one click.
+- **Help** everywhere: a welcome tour, a getting-started checklist, a help page with a glossary
+  (press `?`), and a one-line explanation on every tab.
+
+Each step runs the same `vtf` command line in the background, so the web app and the CLI give
+identical results. The committed samples are read-only there. API keys for `vtf models` can be
+saved to `.env` from Settings (except with accounts on). Locally the server listens on 127.0.0.1
+only; `vtf serve --accounts` adds sign-up and sign-in pages, with each account's runs
+private to it.
+
+To host it for other people, [deploy/aws](deploy/aws/README.md) puts it on one free-tier EC2 server
+behind HTTPS in one command, with per-user accounts (`ACCOUNTS=1`), a shared password, or open to
+everyone.
+
+On Windows, install Tesseract with `winget install UB-Mannheim.TesseractOCR`; `vtf serve` finds it
+in `Program Files` even when it isn't on `PATH` (for the CLI, add that folder to `PATH`).
+
 ### Run it in Docker
 
 The image contains Python 3.13, Tesseract and the locked dependencies, so nothing else needs to be
@@ -251,6 +314,10 @@ None of these checks uses a model.
 | Photo twins that passed the checks | 300 | 300 | 300 | 150 |
 | Labels read back by OCR, clean | 1,260 of 1,264 | 1,227 of 1,282 | 2,816 of 2,848 | (no labels asked) |
 | Labels read back by OCR, photographed | 1,200 of 1,264 | 1,135 of 1,282 | 2,651 of 2,848 | (no labels asked) |
+
+A full run of the tests, the mutation tests and the pipeline on every committed sample, inside the
+Docker image, is in [docs/evidence/](docs/evidence/README.md) with metrics and failure cases;
+`./scripts/collect_evidence.sh` repeats it.
 
 The checks caught real faults during development. All were fixed before the runs above:
 
@@ -347,9 +414,13 @@ src/vtf/
   evidence/            model evaluation, OCR read-back, human audit
   clients.py           Anthropic, OpenAI and Cerebras clients, and the reply cache
   report.py            HTML report
+  web/                 vtf serve: the web app (server, accounts, single-page UI with live progress)
 configs/               every setting with its default, per family; the hard chart preset
 samples/               five committed runs with their pairs, photos, OCR, model results and reports
-docs/                  submission texts, deck content, figures, and the demo video with its source
+docs/                  technical explanation, validation evidence, submission texts, deck content,
+                       figures, and the demo video with its source
+scripts/               collect_evidence.sh: tests, mutation tests and the pipeline inside Docker
+deploy/aws/            one-command hosting on EC2 with Docker Compose and Caddy
 tests/                 pytest suite: families, independent solvers, photos, mutation tests, reproducibility
 Dockerfile             the image CI builds and runs the pipeline in
 ```

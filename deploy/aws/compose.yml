@@ -1,0 +1,50 @@
+# Kernle AI in production: the web app behind Caddy, which gets and renews an HTTPS certificate.
+#
+#   cd deploy/aws && docker compose up -d --build
+#
+# Settings come from deploy/aws/.env (written by deploy.sh, never committed):
+#   VTF_PASSWORD   the sign-in password (required unless VTF_NO_AUTH=1)
+#   VTF_NO_AUTH    1 = no sign-in, the site is open to everyone
+#   SITE_ADDRESS   the domain Caddy serves, e.g. 3-91-20-4.sslip.io or kernle.example.com; ":80" for plain HTTP
+#   ANTHROPIC_API_KEY / OPENAI_API_KEY / CEREBRAS_API_KEY   optional, for model evaluation
+name: kernle
+
+services:
+  app:
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+    image: kernle-ai:latest
+    command: ["serve", "--public", "--host", "0.0.0.0", "--port", "8080"]
+    env_file: .env
+    environment:
+      PYTHONUTF8: "1"
+    volumes:
+      - runs:/app/out          # generated runs survive rebuilds and restarts
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      start_period: 30s
+      retries: 3
+
+  caddy:
+    image: caddy:2
+    depends_on:
+      - app
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data       # certificates
+      - caddy-config:/config
+    restart: unless-stopped
+
+volumes:
+  runs:
+  caddy-data:
+  caddy-config:

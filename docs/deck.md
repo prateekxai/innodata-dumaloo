@@ -5,7 +5,7 @@ Slide by slide, in the order of the Innodata template ("Innodata | IDEA SUBMISSI
 
 ## 1. Title
 
-- **Team name:** Plot Twist (a team of one)
+- **Team name:** Plot Twist
 - **Team leader name:** Davis Andherson
 - **Problem statement:** Visual Task Factory: finding where frontier vision models break, on the
   images people photograph at work
@@ -51,6 +51,8 @@ answer stays exact. That finds the edge of each model, and keeps making fresh, v
 - Evidence: contrast pairs, OCR read-back (clean and photo), blind baseline, model evaluation with
   breaking points, human audit.
 - One self-contained HTML report per run; `vtf rebuild` re-derives any task.
+- A web app (`vtf serve`) that runs the whole pipeline from a browser and explains each step live,
+  with per-user accounts; hosted on AWS at https://13-54-124-83.sslip.io.
 
 **Results (990 tasks in four families, Claude Haiku, Sonnet and Opus 5.5, high effort):**
 
@@ -97,6 +99,9 @@ Screenshots of `report.html` (breaking points, phone photos, model breakdown) an
 - `evidence/`: model evaluation (Claude via the Anthropic SDK; GPT and Cerebras-served models via the
   openai SDK; cached), OCR read-back (Tesseract), human audit.
 - `report.py`: one HTML report per run, with breaking points and clean-vs-photo comparisons.
+- `web/`: the web app, a standard-library HTTP server and a single-page front end that run the same
+  `vtf` commands in the background, with accounts and a live progress page.
+- `deploy/aws/`: one EC2 server (free tier) with Docker Compose and Caddy for HTTPS.
 
 A new family implements five methods and gets every gate, twin, check and report for free.
 
@@ -104,7 +109,8 @@ A new family implements five methods and gets every gate, twin, check and report
 
 Python 3.13, uv, matplotlib, NumPy, Pillow, pydantic, Typer, PyYAML, Tesseract OCR, the Anthropic
 Python SDK (Claude Haiku, Sonnet and Opus 5.5), the openai Python SDK (GPT-6 Luna and GPT-6.2 Sol;
-Qwen 3.8 27B on Cerebras), pytest, GitHub Actions.
+Qwen 3.8 27B on Cerebras), pytest, GitHub Actions; for the web app, Python's standard library
+(HTTP server, SQLite, scrypt) and plain JavaScript; Docker, Docker Compose, Caddy, AWS EC2.
 
 ## 9. Estimated cost
 
@@ -121,7 +127,10 @@ Qwen 3.8 27B on Cerebras), pytest, GitHub Actions.
 - **Runnable source code:** the repository; `uv sync` then `uv run vtf generate --family instruments`.
 - **Sample task packages:** five committed runs in `samples/` (charts standard and hard, instruments,
   connections, counting), each with pairs, photos, OCR, model results and a report.
-- **Validation test logs:** the CI run's `validation-logs` artifact and the gate results stored on
-  every task.
-- **Technical documentation:** the README.
-- **Live demonstration:** the demo video.
+- **Validation evidence:** `docs/evidence/`: the test suite and mutation tests run inside the Docker
+  image, every committed sample regenerated identically, timings, metrics, failure cases and manual
+  fixes (`./scripts/collect_evidence.sh`); also the CI run's `validation-logs` artifact and the gate
+  results stored on every task.
+- **Technical documentation:** `docs/technical.md` (design decisions, assumptions, reused components,
+  model choices, variation strategy, declared tools) and the README.
+- **Live demonstration:** the demo video, and the web app at https://13-54-124-83.sslip.io.

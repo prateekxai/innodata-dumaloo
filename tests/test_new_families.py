@@ -34,7 +34,7 @@ def test_small_run_passes_every_gate_and_rebuilds(family, tmp_path):
     assert summary["accepted"] == len(tasks) == 30
     assert all(r.status != "fail" for t in tasks for r in t.validation.values())
     assert any("render" in t.validation and t.validation["render"].status == "pass" for t in tasks)
-    cfg = json.loads((tmp_path / "config.json").read_text())
+    cfg = json.loads((tmp_path / "config.json").read_text(encoding="utf-8"))
     for task in tasks[:6]:
         assert all(rebuild_task(task, cfg).values())
 
@@ -162,9 +162,9 @@ def test_photo_twins_keep_the_answer_and_are_reproducible(tmp_path):
         original = clean[twin.id.removesuffix("-photo")]
         assert twin.answer == original.answer and twin.question == original.question
         assert twin.capture and (tmp_path / "run" / twin.image).is_file()
-    again = (tmp_path / "run" / "photos.jsonl").read_text()
+    again = (tmp_path / "run" / "photos.jsonl").read_text(encoding="utf-8")
     make_photos(tmp_path / "run")
-    assert (tmp_path / "run" / "photos.jsonl").read_text() == again
+    assert (tmp_path / "run" / "photos.jsonl").read_text(encoding="utf-8") == again
 
 
 def test_photograph_maps_labels_onto_the_photo():

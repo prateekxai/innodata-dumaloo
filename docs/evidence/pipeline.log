@@ -1,0 +1,114 @@
+
+$ charts-seed42: generate
+Generating
+Accepted 300 of 443 candidates from 153 images in 86.96s.
+  rejected  107  ambiguity: too_close
+  rejected   15  grounding: cluttered_image
+  rejected   14  ambiguity: imprecise
+  rejected    4  grounding: label_on_mark
+  rejected    3  grounding: too_small
+Tasks:  out/evidence/charts-seed42/tasks.jsonl
+Report: out/evidence/charts-seed42/report.html
+
+$ charts-seed42: pairs
+Pairing
+Paired 271 of 300 tasks; median edit 8% of the scale.
+    21/24   compare_pair
+    24/24   count_above
+     0/16   count_categories
+    24/24   difference
+    22/25   extremum
+    10/10   largest_increase
+    13/19   largest_segment
+    11/11   pie_combined
+    10/10   pie_compare
+     9/9    pie_count_above
+    11/11   pie_extremum
+    10/10   pie_share
+    23/24   rank_then_read
+    25/25   read_value
+    23/23   stack_total
+    10/10   trend_decreases
+    25/25   what_if
+Pairs:  out/evidence/charts-seed42/pairs.jsonl
+Report: out/evidence/charts-seed42/report.html
+
+$ charts-seed42: photos
+Photographing
+Made 300 photo twins of 300 tasks.
+Photos: out/evidence/charts-seed42/photos.jsonl
+Report: out/evidence/charts-seed42/report.html
+
+$ charts-seed42: ocr
+Reading
+tesseract 5.5.0 read back 1261 of 1264 labels (99.8%).
+Tasks with every label read back: 296 of 300.
+  images/charts-000040.png val:0:3: expected '5.2', read '3.2'
+  images/charts-000050.png vtick:4: expected '525', read '325'
+  images/charts-000124.png val:0:1: expected '514', read '314'
+Report: out/evidence/charts-seed42/report.html
+
+$ charts-seed42: ocr --photos
+Reading
+tesseract 5.5.0 read back 1204 of 1264 labels (95.3%).
+Tasks with every label read back: 256 of 300.
+  images/charts-000009-photo.jpg legend:0: expected '2021', read '2621'
+  images/charts-000009-photo.jpg vtick:2: expected '20', read '26'
+  images/charts-000019-photo.jpg vtick:3: expected '50', read '58'
+  images/charts-000023-photo.jpg cat:1: expected '1990', read '1996'
+  images/charts-000023-photo.jpg cat:2: expected '2000', read '2006'
+  images/charts-000023-photo.jpg cat:3: expected '2010', read '2610'
+  images/charts-000023-photo.jpg cat:4: expected '2020', read '2626'
+  images/charts-000027-photo.jpg cat:1: expected 'Elmwood', read 'E lanvood'
+  images/charts-000041-photo.jpg cat:1: expected 'April', read 'Apni'
+  images/charts-000051-photo.jpg cat:0: expected 'April', read 'Apni'
+Report: out/evidence/charts-seed42/report.html
+
+$ charts-seed42: report
+Report: out/evidence/charts-seed42/report.html
+
+$ instruments-seed42: generate
+Generating
+Accepted 300 of 349 candidates from 195 images in 348.02s.
+  rejected   47  dedup: near_duplicate
+  rejected    2  ambiguity: imprecise
+Tasks:  out/evidence/instruments-seed42/tasks.jsonl
+Report: out/evidence/instruments-seed42/report.html
+
+$ instruments-seed42: pairs
+Pairing
+Paired 300 of 300 tasks; median edit 2% of the scale.
+    64/64   clock_time
+    64/64   clock_until
+     6/6    gauge_headroom
+    24/24   gauge_read
+    15/15   gauge_read_inner
+    63/63   syringe_read
+    64/64   syringe_top_up
+Pairs:  out/evidence/instruments-seed42/pairs.jsonl
+Report: out/evidence/instruments-seed42/report.html
+
+$ instruments-seed42: photos
+Photographing
+Made 300 photo twins of 300 tasks.
+Photos: out/evidence/instruments-seed42/photos.jsonl
+Report: out/evidence/instruments-seed42/report.html
+
+$ instruments-seed42: ocr
+Reading
+tesseract 5.5.0 read back 1211 of 1282 labels (94.5%).
+Tasks with every label read back: 262 of 300.
+  images/instruments-000011.png numeral:1: expected 'I', read ''
+  images/instruments-000011.png numeral:2: expected 'II', read ''
+  images/instruments-000011.png numeral:3: expected 'III', read ''
+  images/instruments-000011.png numeral:12: expected 'XII', read 'Xl'
+  images/instruments-000024.png numeral:1: expected 'I', read ''
+  images/instruments-000024.png numeral:2: expected 'II', read ''
+  images/instruments-000024.png numeral:3: expected 'III', read ''
+  images/instruments-000024.png numeral:12: expected 'XII', read 'Xl'
+  images/instruments-000026.png numeral:1: expected 'I', read ''
+  images/instruments-000026.png numeral:2: expected 'II', read ''
+Report: out/evidence/instruments-seed42/report.html
+
+$ instruments-seed42: ocr --photos
+Reading

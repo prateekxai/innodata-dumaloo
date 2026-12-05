@@ -1,0 +1,12 @@
+# Caddy serves SITE_ADDRESS and gets a Let's Encrypt certificate for it automatically.
+# With SITE_ADDRESS=":80" it serves plain HTTP instead (no certificate).
+{$SITE_ADDRESS} {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "same-origin"
+		-Server
+	}
+	reverse_proxy app:8080
+}

@@ -61,7 +61,7 @@ def test_model_checks_score_and_list_tasks(run_dir):
     both = run_model_checks(run_dir, [wrong], workers=4)
     assert set(both["models"]) == {"right", "wrong"}  # earlier models are kept
     assert sorted(both["models"]["wrong"]["unsolved"]) == sorted(t.id for t in tasks)
-    lines = (run_dir / "model_checks.jsonl").read_text().splitlines()
+    lines = (run_dir / "model_checks.jsonl").read_text(encoding="utf-8").splitlines()
     assert len(lines) == 2 * len(tasks)
     assert all(json.loads(line)["image"]["served_by"] in ("right", "wrong") for line in lines)
 
@@ -153,7 +153,7 @@ def test_report_shows_the_model_evaluation(run_dir):
 
     tasks = read_tasks(run_dir / "tasks.jsonl")
     run_model_checks(run_dir, [ScriptedClient(tasks, name="report-model", correct=False)], workers=4)
-    page = rebuild_report(run_dir).read_text()
+    page = rebuild_report(run_dir).read_text(encoding="utf-8")
     assert "Model evaluation" in page and "report-model answered: wrong" in page
 
 

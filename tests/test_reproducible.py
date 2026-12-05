@@ -34,8 +34,8 @@ def test_fixed_run_matches_the_recorded_tasks(tmp_path):
         "charts-seed42-n40/pairs": _fingerprint(tmp_path / "pairs.jsonl"),
     }
     if os.environ.get("VTF_UPDATE_REFERENCE"):
-        REFERENCE.write_text(json.dumps(got, indent=2) + "\n")
-    expected = json.loads(REFERENCE.read_text())
+        REFERENCE.write_text(json.dumps(got, indent=2) + "\n", encoding="utf-8", newline="\n")
+    expected = json.loads(REFERENCE.read_text(encoding="utf-8"))
     assert got == expected, "the tasks changed; if that was intended, refresh tests/reference.json (see this file's docstring)"
 
 
@@ -46,8 +46,8 @@ def test_compare_ignores_pixel_hashes_only(tmp_path):
     for folder in (a, b):
         folder.mkdir()
     task = {"id": "t1", "question": "Q?", "pixel_hash": "aaaa", "answer": {"value": 3}}
-    (a / "tasks.jsonl").write_text(json.dumps(task) + "\n")
-    (b / "tasks.jsonl").write_text(json.dumps({**task, "pixel_hash": "bbbb"}) + "\n")
+    (a / "tasks.jsonl").write_text(json.dumps(task) + "\n", encoding="utf-8", newline="\n")
+    (b / "tasks.jsonl").write_text(json.dumps({**task, "pixel_hash": "bbbb"}) + "\n", encoding="utf-8", newline="\n")
     assert compare_runs(a, b) == []
-    (b / "tasks.jsonl").write_text(json.dumps({**task, "answer": {"value": 4}}) + "\n")
+    (b / "tasks.jsonl").write_text(json.dumps({**task, "answer": {"value": 4}}) + "\n", encoding="utf-8", newline="\n")
     assert compare_runs(a, b) == ["tasks.jsonl: first difference at entry 1 (t1)"]

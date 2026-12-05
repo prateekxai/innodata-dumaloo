@@ -27,7 +27,7 @@ def test_wilson_interval():
 
 
 def test_audit_page_embeds_the_sample(run_dir):
-    page = build_audit(run_dir, n=8).read_text()
+    page = build_audit(run_dir, n=8).read_text(encoding="utf-8")
     data = json.loads(page.split('<script type="application/json" id="data">')[1].split("</script>")[0])
     assert len(data) == 8 and all(item["image"].startswith("data:image/png;base64,") for item in data)
     assert "__DATA__" not in page and "__KEY__" not in page
@@ -40,9 +40,9 @@ def test_imported_results_are_scored(run_dir, tmp_path):
     ]
     items.append({"id": tasks[5].id, "source": "random", "reviewer_answer": "no idea", "verdict": "ambiguous", "note": "can't tell"})
     results = tmp_path / "results.json"
-    results.write_text(json.dumps({"reviewer": "tester", "items": items}))
+    results.write_text(json.dumps({"reviewer": "tester", "items": items}), encoding="utf-8", newline="\n")
     summary = import_audit(run_dir, results)
     r = summary["random"]
     assert (r["audited"], r["valid"], r["ambiguous"], r["reviewer_agreed"]) == (6, 5, 1, 5)
     assert summary["problems"][0]["id"] == tasks[5].id
-    assert "Human audit" in rebuild_report(run_dir).read_text()
+    assert "Human audit" in rebuild_report(run_dir).read_text(encoding="utf-8")

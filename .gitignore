@@ -17,3 +17,6 @@ out/
 
 # Audit pages embed every image; regenerate them with vtf audit
 samples/**/audit.html
+
+# AWS deployment state: SSH key, server ids, server settings
+deploy/aws/.state/

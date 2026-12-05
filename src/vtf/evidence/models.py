@@ -174,13 +174,13 @@ def run_model_checks(
     models.update(summaries)
     widest = max(models.values(), key=lambda m: m.get("sample") or 0)
     summary = {"sample": widest["sample"], "of": len(tasks), "seed": widest["seed"], "models": models}
-    (run_dir / "model_summary.json").write_text(json.dumps(summary, indent=2))
+    (run_dir / "model_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8", newline="\n")
 
     kept = []
     checks_path = run_dir / "model_checks.jsonl"
     if checks_path.is_file():
-        kept = [line for line in checks_path.read_text().splitlines() if json.loads(line)["model"] not in summaries]
-    checks_path.write_text("".join(line + "\n" for line in kept) + "".join(json.dumps(r) + "\n" for r in records))
+        kept = [line for line in checks_path.read_text(encoding="utf-8").splitlines() if json.loads(line)["model"] not in summaries]
+    checks_path.write_text("".join(line + "\n" for line in kept) + "".join(json.dumps(r) + "\n" for r in records), encoding="utf-8", newline="\n")
     return summary
 
 

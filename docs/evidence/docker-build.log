@@ -1,0 +1,142 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.08kB 0.1s done
+#1 DONE 0.1s
+
+#2 [internal] load metadata for docker.io/library/python:3.13-slim
+#2 ...
+
+#3 [auth] library/python:pull token for registry-1.docker.io
+#3 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.13-slim
+#2 DONE 2.6s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 229B 0.0s done
+#4 DONE 0.1s
+
+#5 [internal] load build context
+#5 DONE 0.0s
+
+#6 [ 1/11] FROM docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+#6 resolve docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7 0.1s done
+#6 DONE 0.1s
+
+#5 [internal] load build context
+#5 transferring context: 273.72kB 0.2s done
+#5 DONE 0.3s
+
+#7 [ 2/11] RUN apt-get update     && apt-get install -y --no-install-recommends tesseract-ocr     && rm -rf /var/lib/apt/lists/*
+#7 CACHED
+
+#8 [ 3/11] RUN pip install --no-cache-dir "uv==0.11.32"
+#8 CACHED
+
+#9 [ 4/11] WORKDIR /app
+#9 CACHED
+
+#10 [ 5/11] COPY pyproject.toml uv.lock README.md ./
+#10 DONE 0.2s
+
+#11 [ 6/11] RUN uv sync --locked --no-install-project
+#11 0.926 Using CPython 3.13.18 interpreter at: /usr/local/bin/python3
+#11 0.926 Creating virtual environment at: .venv
+#11 0.975 Resolved 58 packages in 4ms
+#11 1.379 Downloading pydantic-core (2.2MiB)
+#11 1.381 Downloading pillow (6.8MiB)
+#11 1.396 Downloading numpy (15.0MiB)
+#11 1.398 Downloading matplotlib (9.4MiB)
+#11 1.399 Downloading openai (2.3MiB)
+#11 1.402 Downloading pygments (1.2MiB)
+#11 1.404 Downloading kiwisolver (1.4MiB)
+#11 1.406 Downloading fonttools (5.2MiB)
+#11 1.407 Downloading anthropic (2.4MiB)
+#11 4.693  Downloaded pygments
+#11 5.110  Downloaded kiwisolver
+#11 5.913  Downloaded pydantic-core
+#11 6.297  Downloaded openai
+#11 7.173  Downloaded anthropic
+#11 8.707  Downloaded fonttools
+#11 10.18  Downloaded pillow
+#11 11.54  Downloaded matplotlib
+#11 13.28  Downloaded numpy
+#11 13.29 Prepared 39 packages in 12.29s
+#11 18.53 Installed 39 packages in 5.24s
+#11 28.76 Bytecode compiled 7281 files in 10.22s
+#11 28.76  + annotated-doc==0.0.7
+#11 28.76  + annotated-types==0.8.0
+#11 28.76  + anthropic==2.12.0
+#11 28.76  + anyio==4.16.0
+#11 28.76  + contourpy==1.4.0
+#11 28.76  + cycler==0.12.1
+#11 28.76  + docstring-parser==0.18.0
+#11 28.76  + fonttools==4.68.0
+#11 28.76  + h11==0.16.0
+#11 28.76  + httpcore2==2.16.2
+#11 28.76  + httpx2==2.16.2
+#11 28.76  + idna==3.20
+#11 28.76  + iniconfig==2.3.1
+#11 28.76  + jiter==0.19.0
+#11 28.76  + kiwisolver==1.5.1
+#11 28.76  + markdown-it-py==4.3.0
+#11 28.76  + matplotlib==3.11.2
+#11 28.76  + mdurl==0.1.2
+#11 28.76  + numpy==2.5.5
+#11 28.76  + openai==3.58.0
+#11 28.76  + opentelemetry-api==1.45.2
+#11 28.76  + packaging==26.3
+#11 28.76  + pillow==13.0.0
+#11 28.76  + pluggy==1.7.0
+#11 28.76  + pydantic==2.14.4
+#11 28.76  + pydantic-core==2.50.5
+#11 28.76  + pygments==2.21.0
+#11 28.76  + pyparsing==3.3.3
+#11 28.76  + pytest==9.2.0
+#11 28.76  + python-dateutil==4.0.0
+#11 28.76  + pyyaml==6.0.3
+#11 28.76  + rich==15.0.0
+#11 28.76  + shellingham==1.5.4
+#11 28.76  + sniffio==1.3.1
+#11 28.76  + truststore==0.10.5
+#11 28.76  + typer==0.29.2
+#11 28.76  + typing-extensions==4.16.0
+#11 28.76  + typing-inspection==0.4.5
+#11 28.76  + tzdata==2026.6
+#11 DONE 30.0s
+
+#12 [ 7/11] COPY src ./src
+#12 DONE 0.7s
+
+#13 [ 8/11] COPY configs ./configs
+#13 DONE 0.1s
+
+#14 [ 9/11] COPY tests ./tests
+#14 DONE 0.1s
+
+#15 [10/11] COPY samples ./samples
+#15 DONE 4.2s
+
+#16 [11/11] RUN uv sync --locked
+#16 0.755 Resolved 58 packages in 2ms
+#16 0.768    Building visual-task-factory @ file:///app
+#16 4.558       Built visual-task-factory @ file:///app
+#16 4.565 Prepared 1 package in 3.80s
+#16 4.576 Installed 1 package in 10ms
+#16 5.672 Bytecode compiled 7281 files in 1.09s
+#16 5.672  + visual-task-factory==0.1.0 (from file:///app)
+#16 DONE 5.8s
+
+#17 exporting to image
+#17 exporting layers
+#17 exporting layers 43.7s done
+#17 exporting manifest sha256:6d03499649583ecd75e436ebd2f43e95f9d7c90a817b3b15563bea16b1586c65 0.0s done
+#17 exporting config sha256:ec4e73a324072092f0e0e9e74ed77c87518b6d4fff96b764f9227e768eab0d3a 0.0s done
+#17 exporting attestation manifest sha256:39f395f6147a9577cfc526657f585036f174b31e3079ccb9adae21cc44a7c66a 0.0s done
+#17 exporting manifest list sha256:9ea11526a4233f23785f3007bbeb8092a563c804912629761dd9949edb9480ae
+#17 exporting manifest list sha256:9ea11526a4233f23785f3007bbeb8092a563c804912629761dd9949edb9480ae 0.0s done
+#17 naming to docker.io/library/vtf:latest done
+#17 unpacking to docker.io/library/vtf:latest
+#17 unpacking to docker.io/library/vtf:latest 21.1s done
+#17 DONE 65.4s
