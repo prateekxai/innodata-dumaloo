@@ -1,5 +1,7 @@
 # Kernle AI
 
+**[View live demo](https://prateekxai.github.io/innodata-dumaloo/)**
+
 Kernle AI generates questions about images together with their correct answers. Every
 image is drawn from data (a chart's values, a needle's reading, a cable layout), and every answer
 is calculated from that same data, so no answer depends on a person or a model labelling it. It
