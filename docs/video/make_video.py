@@ -122,7 +122,7 @@ def script() -> list[tuple[sc.Scene, str]]:
          f"it right: {spoken}. [short pause] Now take a photo of the same syringe, {{snap}}the way a phone would see it. "
          f"Same syringe. Same answer. {{wrong}}[quietly] And {wrong_phrase}."),
         (sc.Title("Visual Task Factory", "Proven answers. Real-world pictures. Every model's breaking point.",
-                  "TEAM PLOT TWIST  ·  INNODATA AI HACKATHON  ·  TRACK 2", backdrop=backdrop, hold=0.4),
+                  "TEAM DUM ALOO  ·  INNODATA AI HACKATHON  ·  TRACK 2", backdrop=backdrop, hold=0.4),
          "{title}[confident] That gap is exactly what Visual Task Factory is built to find."),
         (sc.Pictures([(img(charts, "charts-000002.png"), "Charts in reports", "charts"),
                       (img(inst, "instruments-000009.png"), "Gauges on plant floors", "gauges"),
@@ -195,9 +195,9 @@ def script() -> list[tuple[sc.Scene, str]]:
          "{build}For teams that build models, that's an endless supply of hard, verified data. {deploy}For teams that "
          "deploy them, it's a map of where their model breaks, before their users find out."),
         (sc.Title("Visual Task Factory", "Turn the dial. Find the edge.", "CLEAN PICTURES ARE SOLVED. THE REAL WORLD IS NEXT.",
-                  ["github.com/DavisAndn/visual-task-factory", "Team Plot Twist  ·  Innodata AI Hackathon  ·  Track 2"],
+                  ["github.com/masoomprakhar/new-innodata", "Team Dum Aloo  ·  Innodata AI Hackathon  ·  Track 2"],
                   backdrop=backdrop[::-1]),
-         "{title}Clean pictures are solved. The real world is next. This is Visual Task Factory, from team Plot Twist. "
+         "{title}Clean pictures are solved. The real world is next. This is Visual Task Factory, from team Dum Aloo. "
          "[confident] Turn the dial. Find the edge."),
     ]
 

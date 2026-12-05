@@ -5,8 +5,8 @@ Slide by slide, in the order of the Innodata template ("Innodata | IDEA SUBMISSI
 
 ## 1. Title
 
-- **Team name:** Plot Twist
-- **Team leader name:** Davis Andherson
+- **Team name:** Dum Aloo
+- **Team leader name:** (to be added)
 - **Problem statement:** Visual Task Factory: finding where frontier vision models break, on the
   images people photograph at work
 

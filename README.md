@@ -8,7 +8,7 @@ diagrams and dense scatter plots. Each task goes through checks that don't use a
 difficulty dials make the tasks harder: how much is in the picture, and whether it is re-shot as a
 phone photo.
 
-Kernle AI was built by team Plot Twist for Track 2 (Visual Task Factory) of the Innodata AI Hackathon.
+Kernle AI was built by team Dum Aloo for Track 2 (Visual Task Factory) of the Innodata AI Hackathon.
 
 **Demo video:** [masoomprakhar.github.io/new-innodata](https://masoomprakhar.github.io/new-innodata/), or the file itself: [docs/demo.mp4](docs/demo.mp4)
 (about four minutes, including a run of the whole pipeline)
